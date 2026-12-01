@@ -101,6 +101,16 @@ saat ini belum mampu menjalankan algoritma Shor pada ukuran kunci yang
 relevan, memahami cara kerja algoritma ini penting untuk menilai urgensi
 migrasi ke skema kriptografi yang tahan kuantum.
 
+Ancaman kuantum terhadap RSA juga memunculkan klaim-klaim yang perlu disikapi
+secara kritis. Pada akhir 2022, Yan dkk.\ mengklaim bahwa algoritma hibrid
+yang menggabungkan reduksi lattice Schnorr dengan \emph{Quantum Approximate
+Optimization Algorithm} (QAOA) hanya membutuhkan 372 qubit fisik untuk
+menantang RSA-2048 \cite{yan2022}, jauh lebih sedikit daripada kebutuhan
+algoritma Shor. Klaim ini kemudian dibantah melalui analisis dan reproduksi
+numerik independen \cite{grebnev2023,khattar2023}. Makalah ini membahas klaim
+tersebut sebagai studi kasus pembanding untuk menegaskan perbedaan antara
+algoritma kuantum dengan percepatan yang terbukti dan heuristik yang tidak.
+
 \subsection{Rumusan Masalah}
 \begin{enumerate}[label=\arabic*.]
   \item Bagaimana landasan matematis kriptosistem RSA dan mengapa keamanannya
@@ -813,6 +823,73 @@ $N=21$ memiliki kedalaman dan jumlah gerbang \texttt{cx} yang jauh lebih besar,
 sehingga akumulasi kesalahan per gerbang dua qubit dan waktu paparan terhadap
 dekoherensi meningkat secara eksponensial terhadap kedalaman rangkaian.
 
+\subsection{Studi Kasus: Klaim Pemecahan RSA-2048 dengan 372 Qubit}
+\label{sec:studi_kasus}
+Hasil simulasi di atas memperlihatkan bahwa algoritma Shor bertumpu pada
+interferensi yang rapuh terhadap derau, sehingga kebutuhan koreksi galatnya
+sangat besar. Keterbatasan inilah yang mendorong pencarian algoritma
+faktorisasi dengan sumber daya lebih kecil. Salah satu yang paling banyak
+mendapat perhatian adalah usulan Yan dkk.\ \cite{yan2022}.
+
+\paragraph{Mekanisme.}
+Algoritma tersebut dibangun di atas metode faktorisasi berbasis lattice
+Schnorr \cite{schnorr2021}. Pengumpulan relasi \emph{smooth}, yaitu langkah
+termahal dalam algoritma faktorisasi klasik modern, direduksi menjadi
+sejumlah instans \emph{Closest Vector Problem} (CVP) pada lattice yang
+dibangun dari logaritma bilangan-bilangan prima kecil dan $\ln N$. Solusi
+aproksimasi CVP diperoleh secara klasik dengan reduksi LLL dan algoritma
+Babai, lalu disempurnakan dengan mencari vektor yang lebih dekat di antara
+$2^n$ titik sudut hiperkubus di sekitarnya. Pencarian ini dirumuskan sebagai
+Hamiltonian Ising semua-ke-semua berdimensi $n$ yang keadaan dasarnya dicari
+dengan QAOA \cite{farhi2014}. Jumlah qubit sama dengan dimensi lattice $n$.
+
+\paragraph{Klaim.}
+Dengan mengasumsikan bahwa dimensi lattice $n = O(m/\log m)$, dengan
+$m = \log_2 N$, sudah cukup, Yan dkk.\ menyatakan bahwa jumlah qubit berskala
+sublinear terhadap jumlah bit $N$. Mereka memfaktorkan bilangan hingga 48 bit
+dengan 10 qubit superkonduktor dan memperkirakan bahwa rangkaian dengan 372
+qubit fisik dan kedalaman ribuan cukup untuk menantang RSA-2048.
+
+\paragraph{Bantahan.}
+Khattar dan Yosri membuat implementasi sumber terbuka dan menunjukkan bahwa
+dengan dimensi lattice sublinear yang diklaim, metode ini hanya berhasil
+memfaktorkan bilangan hingga sekitar 70 bit; bahkan dengan pengoptimal
+``sempurna'' yang memeriksa seluruh $2^n$ kandidat, metode ini gagal pada
+bilangan bergaya RSA di atas sekitar 80 bit, dan QAOA bekerja lebih buruk
+\cite{khattar2023}. Kegagalannya terletak pada bagian klasik algoritma
+Schnorr, bukan semata pada kualitas pengoptimal kuantum. Grebnev dkk.\ juga
+menunjukkan bahwa usulan tersebut tidak memuat analisis kompleksitas bagian
+klasiknya \cite{grebnev2023}, dan reproduksi lain menemukan bahwa heuristik
+optimasi klasik sederhana bekerja lebih baik daripada QAOA pada masalah yang
+sama \cite{tesoro2023}. Aaronson menyebut gagasan bahwa percepatan algoritma
+Shor dapat ``menular'' ke heuristik optimasi kuantum sebagai \emph{cargo cult
+quantum factoring} \cite{aaronson2023}.
+
+\paragraph{Perbandingan dengan algoritma Shor.}
+\begin{table}[h]
+  \centering
+  \caption{Perbandingan algoritma Shor dan algoritma Schnorr--QAOA.}
+  \label{tab:shor_vs_sqif}
+  \begin{tabular}{p{0.28\textwidth}p{0.3\textwidth}p{0.3\textwidth}}
+    \toprule
+    Aspek & Shor & Schnorr--QAOA \\
+    \midrule
+    Jenis algoritma & Eksak (pencarian orde via QPE) & Heuristik variasional \\
+    Jaminan percepatan & Terbukti eksponensial & Tidak ada \\
+    Skala jumlah qubit & Linear terhadap $\log_2 N$ & Diklaim sublinear \\
+    Bukti skalabilitas & Teoretis & Gagal di atas $\sim$70--80 bit \cite{khattar2023} \\
+    Konektivitas rangkaian & Terstruktur & Semua-ke-semua ($n(n-1)/2$ gerbang $R_{ZZ}$ per lapisan) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+Tabel~\ref{tab:shor_vs_sqif} merangkum perbedaannya. Kebutuhan qubit yang
+kecil tidak berarti apa-apa tanpa jaminan bahwa algoritmanya benar-benar
+berhasil pada ukuran besar. Selain itu, hasil simulasi derau pada
+Gambar~\ref{fig:dekoherensi} menunjukkan bahwa kedalaman rangkaian sangat
+menentukan keberhasilan; rangkaian QAOA semua-ke-semua dengan kedalaman ribuan
+pada perangkat berderau akan menghadapi masalah yang sama, bahkan lebih berat
+setelah penambahan gerbang SWAP saat transpilasi.
+
 \subsection{Implikasi terhadap Keamanan RSA}
 Estimasi sumber daya terbaru oleh Gidney \cite{gidney2025} menunjukkan bahwa
 mematahkan RSA-2048 dengan algoritma Shor membutuhkan kurang dari $1$ juta
@@ -848,6 +925,12 @@ ML-DSA dari NIST \cite{nist_pqc}, menjadi agenda yang mendesak.
         kuantum terbuka ($T_1, T_2$, dan depolarisasi) menunjukkan peningkatan
         entropi keluaran serta penurunan tajam peluang keberhasilan seiring
         bertambahnya kedalaman rangkaian.
+  \item Klaim pemecahan RSA-2048 dengan 372 qubit melalui algoritma
+        Schnorr--QAOA tidak dapat dipertahankan: klaim tersebut bertumpu pada
+        asumsi dimensi lattice sublinear yang tidak terbukti dan, menurut
+        reproduksi independen, gagal pada bilangan di atas sekitar 70--80 bit.
+        Hingga saat ini, algoritma Shor dengan koreksi galat tetap menjadi
+        satu-satunya jalur kuantum yang terbukti mampu memecahkan RSA.
 \end{enumerate}
 
 \subsection{Saran}
@@ -858,10 +941,6 @@ dengan teknik mitigasi galat (\emph{zero-noise extrapolation} atau
 \emph{readout error mitigation}), serta membandingkan kebutuhan sumber daya
 serangan kuantum terhadap RSA dan skema kriptografi pascakuantum berbasis kisi.
 
-\subsection{Saran}
-\todo{misalnya: simulasi untuk $N$ yang lebih besar, eksekusi pada perangkat
-keras IBM Quantum, kajian mitigasi galat, atau perbandingan dengan
-kriptografi pascakuantum.}
 
 % ==================================================================
 \begin{thebibliography}{99}
@@ -934,6 +1013,41 @@ P.~C. Kocher,
 ``Timing attacks on implementations of Diffie-Hellman, RSA, DSS, and other
 systems,'' dalam \emph{Advances in Cryptology --- CRYPTO '96}, Lecture Notes in
 Computer Science, vol.~1109, pp.~104--113, Springer, 1996.
+
+\bibitem{yan2022}
+B.~Yan \emph{et al.},
+``Factoring integers with sublinear resources on a superconducting quantum
+processor,'' arXiv:2212.12372, 2022.
+
+\bibitem{khattar2023}
+T.~Khattar dan N.~Yosri,
+``A comment on `Factoring integers with sublinear resources on a
+superconducting quantum processor','' arXiv:2307.09651, 2023.
+
+\bibitem{grebnev2023}
+S.~V. Grebnev, M.~A. Gavreev, E.~O. Kiktenko, A.~P. Guglya, A.~R. Efimov,
+dan A.~K. Fedorov,
+``Pitfalls of the sublinear QAOA-based factorization algorithm,''
+\emph{IEEE Access}, vol.~11, pp.~134760--134768, 2023.
+
+\bibitem{tesoro2023}
+\todo{verifikasi nama penulis}
+``Quantum and classical combinatorial optimizations applied to lattice-based
+factorization,'' arXiv:2308.07804, 2023.
+
+\bibitem{schnorr2021}
+C.~P. Schnorr,
+``Fast factoring integers by SVP algorithms, corrected,''
+Cryptology ePrint Archive, Paper 2021/933, 2021.
+
+\bibitem{farhi2014}
+E.~Farhi, J.~Goldstone, dan S.~Gutmann,
+``A quantum approximate optimization algorithm,'' arXiv:1411.4028, 2014.
+
+\bibitem{aaronson2023}
+S.~Aaronson,
+``Cargo cult quantum factoring,'' \emph{Shtetl-Optimized} (blog), Januari
+2023. \url{https://scottaaronson.blog/?p=6957}
 
 \end{thebibliography}
 
