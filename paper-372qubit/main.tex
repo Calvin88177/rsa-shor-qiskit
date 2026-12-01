@@ -1,0 +1,681 @@
+\documentclass[11pt,a4paper]{article}
+
+% ------------------------------------------------------------------
+% Paket
+% ------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{babel}
+\babelprovide[import,main]{indonesian}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{physics}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{teorema}{Teorema}
+\newtheorem{definisi}{Definisi}
+\newtheorem{lema}{Lema}
+
+% Penanda bagian yang masih harus diisi
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO:} #1\textbf{]}}}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue!70!black}\bfseries,
+  commentstyle=\color{green!40!black}\itshape,
+  stringstyle=\color{orange!70!black},
+  numbers=left, numberstyle=\tiny\color{gray},
+  frame=single, breaklines=true, showstringspaces=false,
+  language=Python
+}
+
+% ------------------------------------------------------------------
+\title{\textbf{Analisis Kritis Klaim Pemecahan RSA-2048 dengan 372 Qubit:\\
+Algoritma Faktorisasi Schnorr--QAOA dan Simulasinya dengan Qiskit}}
+\author{Calvin Sabastian Tanzil (10223025)\\
+Muhammad Fatih Irkham Mauludi (13524004)\\[2pt]
+\small Institut Teknologi Bandung\\
+\small FI4111 Sistem Kuantum Terbuka dan Komputasi Kuantum}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Keamanan kriptosistem RSA bertumpu pada sulitnya memfaktorkan modulus
+$N = pq$. Algoritma Shor dapat memfaktorkan $N$ dalam waktu polinomial,
+tetapi estimasi sumber daya untuk RSA-2048 masih berada pada orde ratusan
+ribu hingga jutaan qubit fisik. Pada akhir 2022, Yan dkk.\ mengklaim bahwa
+algoritma hibrid yang menggabungkan reduksi lattice Schnorr dengan
+\emph{Quantum Approximate Optimization Algorithm} (QAOA) hanya membutuhkan
+372 qubit fisik untuk menantang RSA-2048. Makalah ini membahas landasan
+matematis RSA, faktorisasi berbasis lattice, dan QAOA; menguraikan mekanisme
+serta arsitektur rangkaian algoritma tersebut, termasuk konstruksi
+Hamiltonian biaya dan rangkaian QAOA-nya; lalu mensimulasikannya dengan
+Qiskit pada bilangan \emph{toy-sized} untuk menguji klaim skalabilitasnya.
+\todo{lengkapi ringkasan hasil simulasi dan kesimpulan utama setelah Bab 4 selesai.}
+
+\medskip
+\noindent\textbf{Kata kunci:} RSA, faktorisasi, algoritma Schnorr, lattice,
+QAOA, algoritma Shor, Qiskit.
+\end{abstract}
+
+% ==================================================================
+\section{Pendahuluan}
+% ==================================================================
+
+\subsection{Latar Belakang}
+Kriptografi kunci publik merupakan fondasi keamanan komunikasi digital
+modern. Salah satu skema yang paling luas digunakan adalah RSA, yang
+diperkenalkan oleh Rivest, Shamir, dan Adleman pada tahun 1977
+\cite{rsa1978}. Keamanan RSA bergantung pada sulitnya memfaktorkan modulus
+$N$ yang merupakan hasil kali dua bilangan prima besar. Algoritma klasik
+terbaik yang dikenal, yaitu \emph{General Number Field Sieve} (GNFS),
+memiliki kompleksitas subeksponensial
+\begin{equation}
+  T_{\text{GNFS}}(N) = \exp\!\left[\left(\tfrac{64}{9}\right)^{1/3}
+  (\ln N)^{1/3} (\ln\ln N)^{2/3}\,(1+o(1))\right],
+\end{equation}
+sehingga untuk ukuran kunci 2048 bit, faktorisasi secara klasik dianggap
+tidak praktis.
+
+Pada tahun 1994, Peter Shor menunjukkan bahwa sebuah komputer kuantum dapat
+memfaktorkan $N$ dalam waktu polinomial, kira-kira $O\big((\log N)^3\big)$
+operasi gate \cite{shor1997}. Namun, menjalankan algoritma Shor untuk
+RSA-2048 membutuhkan koreksi galat kuantum berskala besar. Gidney dan Ekerå
+memperkirakan kebutuhan sekitar 20 juta qubit fisik berderau selama kurang
+lebih 8 jam \cite{gidney2021}, dan estimasi yang lebih baru menurunkannya
+menjadi di bawah satu juta qubit \cite{gidney2025}. Angka-angka ini masih jauh
+melampaui perangkat keras saat ini.
+
+Pada Desember 2022, Yan dkk.\ mengunggah makalah yang mengusulkan algoritma
+faktorisasi hibrid klasik--kuantum dengan menggabungkan reduksi lattice
+Schnorr dan QAOA \cite{yan2022}. Mereka mengklaim jumlah qubit yang
+dibutuhkan hanya berskala $O(\log N/\log\log N)$, mendemonstrasikannya pada
+bilangan hingga 48 bit dengan 10 qubit superkonduktor, dan memperkirakan
+bahwa rangkaian dengan 372 qubit fisik dan kedalaman ribuan cukup untuk
+menantang RSA-2048. Klaim ini menarik perhatian luas karena angka 372 qubit
+sudah berada dalam jangkauan prosesor kuantum yang ada. Namun, klaim tersebut
+kemudian dikritik oleh para pakar komputasi kuantum \cite{aaronson2023} dan
+dibantah melalui analisis serta reproduksi numerik
+\cite{grebnev2023,khattar2023,tesoro2023}.
+
+Episode ini menjadi studi kasus yang baik tentang pentingnya membedakan
+klaim keunggulan kuantum yang didukung bukti dari klaim yang bertumpu pada
+asumsi yang tidak teruji. Makalah ini mengkaji mekanisme algoritma tersebut,
+mengimplementasikannya dalam Qiskit pada skala kecil, dan menganalisis
+mengapa klaim skalabilitasnya tidak dapat dipertahankan.
+
+\subsection{Rumusan Masalah}
+\begin{enumerate}[label=\arabic*.]
+  \item Bagaimana landasan matematis kriptosistem RSA dan hubungannya dengan
+        masalah faktorisasi?
+  \item Bagaimana mekanisme dan arsitektur algoritma faktorisasi
+        Schnorr--QAOA yang diusulkan Yan dkk., termasuk konstruksi
+        Hamiltonian biaya dan rangkaian QAOA-nya?
+  \item Bagaimana hasil simulasi algoritma tersebut dengan Qiskit pada
+        bilangan \emph{toy-sized}, dan apakah klaim kebutuhan 372 qubit untuk
+        RSA-2048 dapat dipertahankan?
+\end{enumerate}
+
+\subsection{Tujuan}
+\begin{enumerate}[label=\arabic*.]
+  \item Menjelaskan dasar teori bilangan yang melandasi RSA dan faktorisasi
+        berbasis lattice.
+  \item Menguraikan mekanisme dan arsitektur algoritma Schnorr--QAOA.
+  \item Mengimplementasikan dan menganalisis simulasi algoritma tersebut
+        menggunakan Qiskit, lalu menilai klaim skalabilitasnya berdasarkan
+        hasil simulasi dan literatur.
+\end{enumerate}
+
+\subsection{Batasan Masalah}
+\todo{sesuaikan dengan scope yang kamu pilih.} Contoh batasan:
+\begin{enumerate}[label=\arabic*.]
+  \item Bilangan yang difaktorkan berukuran \emph{toy-sized}
+        \todo{misalnya hingga $\sim 20$ bit}, bukan ukuran kunci RSA yang
+        digunakan dalam praktik.
+  \item Simulasi dijalankan pada simulator klasik (\texttt{qiskit-aer}), bukan
+        pada perangkat keras kuantum.
+  \item Bagian klasik algoritma (konstruksi lattice, reduksi LLL, Babai)
+        dijalankan dengan pustaka klasik \todo{sebutkan, misalnya
+        \texttt{fpylll} atau implementasi sendiri}.
+  \item \todo{apakah simulasi dengan model derau termasuk dalam cakupan?}
+\end{enumerate}
+
+\subsection{Sistematika Penulisan}
+Bab~\ref{sec:teori} memaparkan landasan teori RSA, faktorisasi berbasis
+lattice, dan QAOA. Bab~\ref{sec:mekanisme} menguraikan mekanisme dan
+arsitektur algoritma Schnorr--QAOA. Bab~\ref{sec:implementasi} menyajikan
+implementasi Qiskit, hasil simulasi, dan pembahasannya.
+Bab~\ref{sec:kesimpulan} berisi kesimpulan dan saran.
+
+% ==================================================================
+\section{Landasan Teori}\label{sec:teori}
+% ==================================================================
+
+\subsection{Teori Bilangan untuk RSA}
+
+\begin{definisi}[Kongruensi]
+Untuk bilangan bulat $a$, $b$, dan $n > 0$, ditulis $a \equiv b \pmod n$
+jika $n \mid (a - b)$.
+\end{definisi}
+
+\begin{definisi}[\emph{Euler Totient Function}]
+$\varphi(n)$ adalah banyaknya bilangan bulat $1 \le k \le n$ yang memenuhi
+$\gcd(k, n) = 1$. Untuk $n = pq$ dengan $p \ne q$ prima,
+\begin{equation}
+  \varphi(pq) = (p-1)(q-1).
+\end{equation}
+\end{definisi}
+
+\begin{teorema}[Euler]
+Jika $\gcd(a, n) = 1$, maka $a^{\varphi(n)} \equiv 1 \pmod n$.
+\end{teorema}
+
+\begin{definisi}[Invers Modular]
+Jika $\gcd(e, m) = 1$, terdapat $d$ yang unik modulo $m$ sehingga
+$ed \equiv 1 \pmod m$. Nilai $d$ dapat dihitung secara efisien dengan
+algoritma Euclid yang diperluas.
+\end{definisi}
+
+\subsection{Kriptosistem RSA}
+
+\paragraph{Pembangkitan kunci.}
+\begin{enumerate}[label=\arabic*.]
+  \item Pilih dua bilangan prima berbeda $p$ dan $q$, lalu hitung $N = pq$.
+  \item Hitung $\varphi(N) = (p-1)(q-1)$.
+  \item Pilih eksponen publik $e$ dengan $1 < e < \varphi(N)$ dan
+        $\gcd(e, \varphi(N)) = 1$.
+  \item Hitung eksponen privat $d \equiv e^{-1} \pmod{\varphi(N)}$.
+\end{enumerate}
+Kunci publik adalah $(N, e)$, sedangkan kunci privat adalah $d$
+(beserta $p$ dan $q$ yang dirahasiakan).
+
+\paragraph{Enkripsi dan dekripsi.}
+Untuk pesan $m$ dengan $0 \le m < N$,
+\begin{equation}
+  c = m^e \bmod N, \qquad m = c^d \bmod N.
+\end{equation}
+
+\paragraph{Kebenaran.}
+Karena $ed = 1 + k\varphi(N)$ untuk suatu bilangan bulat $k$, untuk
+$\gcd(m, N) = 1$ berlaku
+\begin{equation}
+  c^d \equiv m^{ed} = m \cdot \big(m^{\varphi(N)}\big)^k \equiv m \pmod N
+\end{equation}
+berdasarkan teorema Euler. (Kasus $\gcd(m, N) \ne 1$ dapat dibuktikan dengan
+\emph{Chinese Remainder Theorem}.)
+
+\paragraph{Hubungan dengan faktorisasi.}
+Siapa pun yang mengetahui $p$ dan $q$ dapat menghitung $\varphi(N)$ lalu
+memperoleh $d$ dengan algoritma Euclid yang diperluas. Sebaliknya, mengetahui
+$d$ juga setara dengan kemampuan memfaktorkan $N$ \cite{boneh1999}. Dengan
+demikian, algoritma faktorisasi yang efisien, baik klasik maupun kuantum,
+merupakan ancaman langsung terhadap RSA.
+
+\subsection{Faktorisasi melalui Bilangan \emph{Smooth}}
+
+\begin{definisi}[Bilangan \emph{smooth}]
+Bilangan bulat $x$ disebut $B$-\emph{smooth} jika semua faktor primanya
+tidak melebihi $B$. Himpunan prima $\{p_1, \dots, p_n\}$ dengan $p_j \le B$
+disebut \emph{basis faktor}.
+\end{definisi}
+
+Sebagian besar algoritma faktorisasi klasik modern, termasuk
+\emph{quadratic sieve} dan GNFS, bekerja dengan pola yang sama:
+\begin{enumerate}[label=\arabic*.]
+  \item Kumpulkan sejumlah \emph{relasi}, yaitu kongruensi yang kedua ruasnya
+        $B$-\emph{smooth}. Setiap relasi dapat dinyatakan sebagai vektor
+        eksponen terhadap basis faktor.
+  \item Setelah terkumpul lebih dari $n$ relasi, cari kombinasi relasi
+        yang semua eksponennya genap dengan menyelesaikan sistem persamaan
+        linear modulo 2.
+  \item Kombinasi tersebut menghasilkan kongruensi kuadrat
+        $x^2 \equiv y^2 \pmod N$ dengan $x \not\equiv \pm y \pmod N$,
+        sehingga $\gcd(x - y, N)$ merupakan faktor nontrivial $N$.
+\end{enumerate}
+Langkah pengumpulan relasi merupakan bagian yang paling mahal. Algoritma
+Schnorr berusaha mempercepat langkah ini dengan memanfaatkan lattice.
+
+\subsection{Lattice dan Masalah Vektor Terdekat}
+
+\begin{definisi}[Lattice]
+Untuk vektor-vektor bebas linear $\mathbf{b}_1, \dots, \mathbf{b}_n \in
+\mathbb{R}^m$ yang membentuk kolom matriks basis $B$, lattice yang
+dibangkitkannya adalah
+\begin{equation}
+  \mathcal{L}(B) = \Big\{ \textstyle\sum_{j=1}^{n} z_j \mathbf{b}_j
+  : z_j \in \mathbb{Z} \Big\}.
+\end{equation}
+\end{definisi}
+
+Dua masalah komputasi utama pada lattice adalah:
+\begin{itemize}
+  \item \emph{Shortest Vector Problem} (SVP): mencari vektor taknol
+        terpendek di $\mathcal{L}(B)$.
+  \item \emph{Closest Vector Problem} (CVP): diberikan vektor target
+        $\mathbf{t}$, mencari $\mathbf{b} \in \mathcal{L}(B)$ yang
+        meminimalkan $\norm{\mathbf{t} - \mathbf{b}}$.
+\end{itemize}
+Kedua masalah ini NP-hard dalam kasus umum. Algoritma LLL \cite{lll1982}
+menghasilkan basis tereduksi dalam waktu polinomial dengan faktor aproksimasi
+eksponensial terhadap dimensi, sedangkan algoritma Babai \cite{babai1986}
+menggunakan basis tereduksi LLL untuk memperoleh solusi aproksimasi CVP.
+
+\subsection{Dasar Komputasi Kuantum}
+
+\subsubsection{Qubit dan Gerbang Kuantum}
+Sebuah qubit adalah sistem kuantum dua tingkat dengan keadaan umum
+\begin{equation}
+  \ket{\psi} = \alpha\ket{0} + \beta\ket{1}, \qquad |\alpha|^2 + |\beta|^2 = 1.
+\end{equation}
+Register $n$ qubit hidup dalam ruang Hilbert berdimensi $2^n$. Gerbang
+Hadamard $H$ menghasilkan superposisi seragam
+$H^{\otimes n}\ket{0}^{\otimes n} = 2^{-n/2}\sum_{x}\ket{x}$, sedangkan
+gerbang rotasi $R_X(\theta) = e^{-i\theta X/2}$, $R_Z(\theta) =
+e^{-i\theta Z/2}$, dan $R_{ZZ}(\theta) = e^{-i\theta Z\otimes Z/2}$ menjadi
+komponen utama rangkaian QAOA.
+
+\subsubsection{Quantum Approximate Optimization Algorithm (QAOA)}
+QAOA \cite{farhi2014} adalah algoritma variasional untuk mencari solusi
+aproksimasi masalah optimasi kombinatorial. Masalah optimasi atas string
+biner $\mathbf{x} \in \{0,1\}^n$ dikodekan sebagai Hamiltonian biaya
+$H_C$ yang diagonal dalam basis komputasi, sehingga keadaan dasarnya
+berkorespondensi dengan solusi optimal. Dengan Hamiltonian \emph{mixer}
+$H_M = \sum_{i} X_i$, keadaan variasional berkedalaman $p$ adalah
+\begin{equation}
+  \ket{\boldsymbol{\gamma}, \boldsymbol{\beta}} =
+  \prod_{k=1}^{p} e^{-i\beta_k H_M}\, e^{-i\gamma_k H_C}\,
+  \ket{+}^{\otimes n}.
+\end{equation}
+Parameter $(\boldsymbol{\gamma}, \boldsymbol{\beta})$ dioptimalkan oleh
+pengoptimal klasik untuk meminimalkan nilai ekspektasi
+$\ev{H_C}{\boldsymbol{\gamma}, \boldsymbol{\beta}}$. QAOA adalah algoritma
+heuristik: tidak ada jaminan umum bahwa QAOA berkedalaman kecil
+mengungguli algoritma optimasi klasik.
+
+\subsection{Algoritma Shor dan Estimasi Sumber Daya}
+Algoritma Shor mereduksi faktorisasi menjadi pencarian orde, yang diselesaikan
+dengan estimasi fase kuantum dan transformasi Fourier kuantum
+\cite{shor1997,nielsen2010}. Berbeda dengan QAOA, algoritma Shor memiliki
+jaminan percepatan eksponensial yang terbukti secara matematis. Konsekuensinya,
+jumlah qubit logisnya berskala linear terhadap jumlah bit $N$, dan dengan
+koreksi galat, kebutuhan qubit fisik untuk RSA-2048 menjadi sangat besar
+\cite{gidney2021,gidney2025}. Algoritma Shor berfungsi sebagai pembanding
+dalam makalah ini.
+
+\subsection{Qiskit}
+Qiskit adalah \emph{software development kit} sumber terbuka untuk komputasi
+kuantum yang dikembangkan IBM \cite{qiskit2024}. Hamiltonian dapat dinyatakan
+dengan \texttt{SparsePauliOp}, rangkaian QAOA dibangun dengan
+\texttt{QAOAAnsatz} atau secara manual dengan \texttt{QuantumCircuit}, dan
+simulasi dijalankan dengan \texttt{AerSimulator} dari paket
+\texttt{qiskit-aer}. \todo{sebutkan versi Qiskit dan qiskit-aer yang dipakai.}
+
+% ==================================================================
+\section{Mekanisme dan Arsitektur Algoritma}\label{sec:mekanisme}
+% ==================================================================
+
+Algoritma yang diusulkan Yan dkk.\ terdiri atas bagian klasik, yaitu algoritma
+faktorisasi Schnorr, dan bagian kuantum, yaitu QAOA yang dipakai untuk
+mengoptimalkan langkah yang paling mahal dalam algoritma Schnorr
+\cite{yan2022}. Bab ini menguraikan setiap komponennya.
+
+\subsection{Algoritma Faktorisasi Schnorr}
+Schnorr mengusulkan pengumpulan relasi melalui lattice sejak 1991
+\cite{schnorr1991} dan merevisinya pada 2021 \cite{schnorr2021}. Ide
+utamanya adalah mencari pasangan bilangan $(u, v)$ yang memenuhi
+\begin{equation}
+  u, \; v, \; |u - vN| \text{ semuanya } p_n\text{-\emph{smooth}},
+\end{equation}
+dengan $p_n$ prima ke-$n$. Pasangan seperti ini disebut \emph{smooth-relation
+pair} (sr-pair). Karena $u \equiv u - vN \pmod N$, setiap sr-pair
+memberikan satu relasi untuk langkah aljabar linear pada subbab sebelumnya.
+
+\paragraph{Konstruksi lattice.}
+Untuk dimensi $n$ dan parameter presisi $c$, Schnorr membangun lattice
+berdimensi $n$ di $\mathbb{R}^{n+1}$ dengan matriks basis
+\begin{equation}
+  B_{n,c} =
+  \begin{pmatrix}
+    f(1) & 0 & \cdots & 0 \\
+    0 & f(2) & \cdots & 0 \\
+    \vdots & & \ddots & \vdots \\
+    0 & 0 & \cdots & f(n) \\
+    \lceil 10^c \ln p_1 \rfloor & \lceil 10^c \ln p_2 \rfloor & \cdots &
+    \lceil 10^c \ln p_n \rfloor
+  \end{pmatrix},
+  \qquad
+  \mathbf{t} =
+  \begin{pmatrix} 0 \\ \vdots \\ 0 \\ \lceil 10^c \ln N \rfloor
+  \end{pmatrix},
+\end{equation}
+dengan $f(j)$ entri diagonal yang dipilih menurut skema Schnorr/Yan
+\todo{tuliskan pilihan $f(j)$ yang kamu pakai, sesuai \cite{yan2022}}.
+
+\paragraph{Interpretasi.}
+Setiap titik lattice $\mathbf{b} = \sum_j e_j \mathbf{b}_j$ dengan
+$e_j \in \mathbb{Z}$ berkorespondensi dengan pasangan
+\begin{equation}
+  u = \prod_{e_j > 0} p_j^{e_j}, \qquad
+  v = \prod_{e_j < 0} p_j^{-e_j}.
+\end{equation}
+Komponen terakhir $\mathbf{b}$ sebanding dengan $10^c \ln(u/v)$. Jika
+$\mathbf{b}$ dekat dengan target $\mathbf{t}$, maka $\ln(u/v) \approx \ln N$,
+sehingga $u \approx vN$ dan $|u - vN|$ relatif kecil. Bilangan kecil
+memiliki peluang lebih besar untuk menjadi $p_n$-\emph{smooth}. Dengan kata
+lain, pengumpulan sr-pair direduksi menjadi penyelesaian sejumlah instans
+CVP.
+
+\subsection{Solusi Aproksimasi dengan Algoritma Babai}
+Basis $B_{n,c}$ terlebih dahulu direduksi dengan LLL menjadi
+$D = [\mathbf{d}_1, \dots, \mathbf{d}_n]$, lalu dihitung basis
+Gram--Schmidt $\tilde{\mathbf{d}}_j$. Algoritma Babai (\emph{nearest plane})
+menghasilkan vektor lattice aproksimasi
+\begin{equation}
+  \mathbf{b}_{\text{op}} = \sum_{j=1}^{n} \lceil \mu_j \rfloor\, \mathbf{d}_j ,
+\end{equation}
+dengan koefisien $\mu_j$ yang diperoleh secara berurutan dari proyeksi
+target sisa ke $\tilde{\mathbf{d}}_j$. Solusi $\mathbf{b}_{\text{op}}$ ini
+umumnya bukan vektor terdekat sebenarnya, sehingga relasi yang dihasilkan
+belum tentu \emph{smooth}.
+
+\subsection{Penyempurnaan sebagai Masalah Ising}
+Gagasan utama Yan dkk.\ adalah mencari vektor yang lebih dekat ke
+$\mathbf{t}$ di sekitar $\mathbf{b}_{\text{op}}$. Pada setiap koordinat,
+pembulatan $\lceil \mu_j \rfloor$ dapat diganti dengan pembulatan ke arah
+sebaliknya. Dengan variabel biner $x_j \in \{0,1\}$ dan tanda
+$k_j = \pm 1$ yang ditentukan oleh arah pembulatan $\mu_j$, kandidat
+vektor lattice adalah
+\begin{equation}
+  \mathbf{b}(\mathbf{x}) = \mathbf{b}_{\text{op}} +
+  \sum_{j=1}^{n} x_j k_j \mathbf{d}_j ,
+\end{equation}
+dan fungsi biaya yang diminimalkan adalah
+\begin{equation}
+  F(\mathbf{x}) = \norm{\mathbf{t} - \mathbf{b}(\mathbf{x})}^2 .
+\end{equation}
+Ruang pencariannya adalah $2^n$ titik sudut hiperkubus di sekitar
+$\mathbf{b}_{\text{op}}$.
+
+\paragraph{Konstruksi Hamiltonian biaya.}
+Dengan substitusi $x_j = (1 - Z_j)/2$, fungsi kuadratik $F(\mathbf{x})$
+menjadi Hamiltonian Ising
+\begin{equation}
+  H_C = \sum_{i<j} J_{ij}\, Z_i Z_j + \sum_{i} h_i\, Z_i + \text{konstanta},
+\end{equation}
+dengan koefisien $J_{ij}$ dan $h_i$ yang ditentukan oleh hasil kali dalam
+$\mathbf{d}_i \cdot \mathbf{d}_j$ dan $\mathbf{d}_i \cdot
+(\mathbf{t} - \mathbf{b}_{\text{op}})$. \todo{turunkan bentuk eksplisit
+$J_{ij}$ dan $h_i$.} Hamiltonian ini terhubung semua-ke-semua
+(\emph{all-to-all}). Keadaan berenergi rendah dari $H_C$ berkorespondensi
+dengan vektor lattice yang dekat ke $\mathbf{t}$, dan setiap keadaan tersebut
+merupakan kandidat sr-pair. Jumlah qubit yang dibutuhkan sama dengan dimensi
+lattice $n$.
+
+\subsection{Arsitektur Rangkaian QAOA}
+Dalam kerangka QAOA, Hamiltonian biaya berperan sebagai komponen yang
+mengodekan masalah, analog dengan \emph{oracle} pada algoritma kuantum lain.
+Rangkaiannya terdiri atas:
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Inisialisasi:} gerbang $H$ pada setiap qubit untuk menyiapkan
+        $\ket{+}^{\otimes n}$.
+  \item \textbf{Lapisan biaya} $e^{-i\gamma_k H_C}$: gerbang
+        $R_Z(2\gamma_k h_i)$ pada qubit $i$ dan $R_{ZZ}(2\gamma_k J_{ij})$
+        pada setiap pasangan $(i, j)$, yaitu $n(n-1)/2$ gerbang dua-qubit
+        per lapisan.
+  \item \textbf{Lapisan \emph{mixer}} $e^{-i\beta_k H_M}$: gerbang
+        $R_X(2\beta_k)$ pada setiap qubit.
+  \item Ulangi langkah 2--3 sebanyak $p$ kali, lalu ukur semua qubit.
+\end{enumerate}
+Pengoptimal klasik \todo{misalnya COBYLA} memperbarui
+$(\boldsymbol{\gamma}, \boldsymbol{\beta})$ berdasarkan hasil pengukuran.
+Karena konektivitasnya semua-ke-semua, transpilasi ke perangkat keras dengan
+konektivitas terbatas menambah gerbang SWAP sehingga kedalaman rangkaian
+meningkat.
+\todo{sisipkan gambar rangkaian QAOA dari Qiskit:}
+% \begin{figure}[h]
+%   \centering
+%   \includegraphics[width=\textwidth]{../figures/rangkaian_qaoa.pdf}
+%   \caption{Rangkaian QAOA untuk Hamiltonian biaya $H_C$ dengan $p = 1$.}
+%   \label{fig:rangkaian}
+% \end{figure}
+
+\subsection{Alur Lengkap dan Asal Klaim 372 Qubit}
+Secara keseluruhan, algoritma Schnorr--QAOA menjalankan langkah berikut:
+(1)~membangun lattice dan target untuk $N$, (2)~mereduksi basis dengan LLL
+dan menghitung $\mathbf{b}_{\text{op}}$ dengan Babai, (3)~mencari keadaan
+berenergi rendah $H_C$ dengan QAOA, (4)~memeriksa apakah kandidat
+$(u, v)$ merupakan sr-pair, (5)~mengulangi dengan lattice acak berbeda
+hingga terkumpul cukup sr-pair, lalu (6)~menyelesaikan sistem linear
+modulo 2 dan menghitung FPB untuk memperoleh faktor $N$.
+
+Klaim sublinear bersandar pada asumsi Schnorr bahwa dimensi lattice
+$n = O(m/\log m)$, dengan $m = \log_2 N$, sudah cukup untuk mengumpulkan
+sr-pair dalam jumlah memadai. Dengan asumsi tersebut, Yan dkk.\
+memperkirakan bahwa rangkaian dengan 372 qubit fisik dan kedalaman ribuan
+diperlukan untuk menantang RSA-2048 \cite{yan2022}. Seluruh klaim
+skalabilitas bergantung pada kebenaran asumsi ini, yang dikaji pada
+Bab~\ref{sec:implementasi}.
+
+% ==================================================================
+\section{Implementasi Qiskit, Simulasi, dan Pembahasan}\label{sec:implementasi}
+% ==================================================================
+
+\subsection{Lingkungan Simulasi}
+\todo{versi Python, Qiskit, qiskit-aer, pustaka lattice; jumlah \emph{shots};
+\emph{seed}; pengoptimal klasik dan kedalaman QAOA $p$.}
+
+\subsection{Parameter yang Digunakan}
+\todo{isi tabel sesuai parameter yang kamu pakai.}
+\begin{table}[h]
+  \centering
+  \caption{Parameter simulasi algoritma Schnorr--QAOA.}
+  \label{tab:parameter}
+  \begin{tabular}{lc}
+    \toprule
+    Besaran & Nilai \\
+    \midrule
+    $N$ (dan jumlah bit $m$)   & \todo{} \\
+    Dimensi lattice $n$ (= jumlah qubit) & \todo{} \\
+    Parameter presisi $c$      & \todo{} \\
+    Kedalaman QAOA $p$         & \todo{} \\
+    Jumlah \emph{shots}        & \todo{} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Implementasi Rangkaian}
+\todo{cuplikan kode penting: konstruksi Hamiltonian $H_C$ sebagai
+\texttt{SparsePauliOp}, rangkaian QAOA, dan loop optimasi.}
+% \lstinputlisting[firstline=1,lastline=40,caption={...}]{../src/nama_berkas.py}
+
+\subsection{Hasil Simulasi}
+\todo{saran isi: (a) distribusi hasil pengukuran QAOA dibandingkan dengan
+solusi \emph{brute force} atas $2^n$ kandidat; (b) jumlah sr-pair yang
+terkumpul per percobaan; (c) keberhasilan faktorisasi sebagai fungsi jumlah
+bit $N$; (d) kedalaman rangkaian setelah transpilasi sebagai fungsi $n$.}
+% \begin{figure}[h]
+%   \centering
+%   \includegraphics[width=0.8\textwidth]{../figures/hasil.pdf}
+%   \caption{...}
+%   \label{fig:hasil}
+% \end{figure}
+
+\subsection{Tinjauan Bantahan dalam Literatur}
+Beberapa kelompok peneliti telah menguji klaim Yan dkk.\ secara independen.
+
+\paragraph{Bagian klasik tidak berskala.}
+Khattar dan Yosri membuat implementasi sumber terbuka dari algoritma ini dan
+menunjukkan bahwa dengan dimensi lattice sublinear yang diklaim, versi hibrid
+algoritma Schnorr hanya berhasil memfaktorkan bilangan hingga sekitar 70 bit
+\cite{khattar2023}. Bahkan dengan pengoptimal ``sempurna'' yang mencoba semua
+$2^n$ kandidat secara \emph{brute force}, metode ini gagal untuk bilangan
+bergaya RSA di atas sekitar 80 bit, dan pengoptimal berbasis QAOA bekerja
+lebih buruk lagi. Artinya, kegagalan terjadi pada langkah reduksi klasik itu
+sendiri, bukan hanya pada kualitas QAOA.
+
+\paragraph{Kompleksitas bagian klasik tidak dianalisis.}
+Grebnev dkk.\ menunjukkan bahwa usulan Yan dkk.\ tidak memuat analisis
+sistematis kompleksitas komputasi bagian klasiknya, yang bertumpu pada
+pendekatan lattice Schnorr \cite{grebnev2023}.
+
+\paragraph{Pengoptimal klasik sederhana lebih baik.}
+Reproduksi eksperimental lain menyimpulkan bahwa faktorisasi berbasis lattice
+tidak berskala ke bilangan yang lebih besar, bahwa peningkatan kuantum yang
+diusulkan tidak mengubah kesimpulan tersebut, dan bahwa heuristik optimasi
+klasik yang lebih sederhana bekerja lebih baik \cite{tesoro2023}.
+
+\paragraph{Kritik konseptual.}
+Aaronson menyebut gagasan bahwa percepatan eksponensial algoritma Shor dapat
+``menular'' ke heuristik optimasi kuantum yang tidak memuat wawasan inti
+algoritma Shor sebagai \emph{cargo cult quantum factoring}
+\cite{aaronson2023}. Klaim Schnorr sendiri tidak pernah diterbitkan di jurnal
+ber-\emph{peer review} dan tidak pernah dibuktikan dengan memfaktorkan
+bilangan tantangan RSA \cite{schnorr2021}.
+
+\subsection{Pembahasan}
+\todo{kaitkan hasil simulasimu dengan tinjauan di atas: apakah QAOA
+menemukan keadaan dasar $H_C$? apakah keadaan dasar tersebut benar-benar
+menghasilkan sr-pair? bagaimana jumlah sr-pair berubah ketika jumlah bit $N$
+bertambah dengan $n$ sublinear? bagaimana kedalaman rangkaian tumbuh
+terhadap $n$?}
+
+\subsection{Implikasi terhadap Keamanan RSA}
+Hingga saat ini, jalur kuantum yang terbukti mampu memecahkan RSA tetap
+algoritma Shor, yang membutuhkan komputer kuantum dengan koreksi galat
+berskala besar \cite{gidney2021,gidney2025}. Meskipun klaim 372 qubit tidak
+dapat dipertahankan, ancaman \emph{harvest now, decrypt later} membuat
+migrasi ke kriptografi pascakuantum, seperti standar ML-KEM dari NIST
+\cite{nist_pqc}, tetap menjadi agenda yang mendesak.
+
+% ==================================================================
+\section{Kesimpulan}\label{sec:kesimpulan}
+% ==================================================================
+
+\subsection{Kesimpulan}
+\begin{enumerate}[label=\arabic*.]
+  \item Keamanan RSA bergantung pada sulitnya faktorisasi $N = pq$; dengan
+        mengetahui $p$ dan $q$, kunci privat $d$ dapat dihitung secara
+        efisien.
+  \item Algoritma Schnorr--QAOA mereduksi pengumpulan relasi
+        \emph{smooth} menjadi masalah CVP pada lattice, lalu memetakan
+        penyempurnaan solusi Babai menjadi Hamiltonian Ising berdimensi
+        $n$ yang diselesaikan dengan QAOA.
+  \item \todo{kesimpulan dari hasil simulasi Qiskit.}
+  \item Klaim kebutuhan 372 qubit untuk RSA-2048 bertumpu pada asumsi dimensi
+        lattice sublinear yang tidak terbukti dan, menurut reproduksi
+        independen, gagal pada bilangan di atas sekitar 70--80 bit.
+        \todo{sesuaikan dengan temuanmu.}
+\end{enumerate}
+
+\subsection{Saran}
+\todo{misalnya: membandingkan QAOA dengan pengoptimal klasik pada instans yang
+sama, menguji pengaruh kedalaman $p$, menjalankan rangkaian pada perangkat
+keras IBM Quantum, atau mengkaji kriptografi pascakuantum.}
+
+% ==================================================================
+\begin{thebibliography}{99}
+
+\bibitem{rsa1978}
+R.~L. Rivest, A.~Shamir, dan L.~Adleman,
+``A method for obtaining digital signatures and public-key cryptosystems,''
+\emph{Communications of the ACM}, vol.~21, no.~2, pp.~120--126, 1978.
+
+\bibitem{shor1997}
+P.~W. Shor,
+``Polynomial-time algorithms for prime factorization and discrete logarithms
+on a quantum computer,''
+\emph{SIAM Journal on Computing}, vol.~26, no.~5, pp.~1484--1509, 1997.
+
+\bibitem{nielsen2010}
+M.~A. Nielsen dan I.~L. Chuang,
+\emph{Quantum Computation and Quantum Information}, edisi ke-10.
+Cambridge University Press, 2010.
+
+\bibitem{boneh1999}
+D.~Boneh,
+``Twenty years of attacks on the RSA cryptosystem,''
+\emph{Notices of the AMS}, vol.~46, no.~2, pp.~203--213, 1999.
+
+\bibitem{gidney2021}
+C.~Gidney dan M.~Ekerå,
+``How to factor 2048 bit RSA integers in 8 hours using 20 million noisy
+qubits,'' \emph{Quantum}, vol.~5, p.~433, 2021.
+
+\bibitem{gidney2025}
+C.~Gidney,
+``How to factor 2048 bit RSA integers with less than a million noisy qubits,''
+arXiv:2505.15917, 2025.
+
+\bibitem{yan2022}
+B.~Yan \emph{et al.},
+``Factoring integers with sublinear resources on a superconducting quantum
+processor,'' arXiv:2212.12372, 2022.
+
+\bibitem{khattar2023}
+T.~Khattar dan N.~Yosri,
+``A comment on `Factoring integers with sublinear resources on a
+superconducting quantum processor','' arXiv:2307.09651, 2023.
+
+\bibitem{grebnev2023}
+S.~V. Grebnev, M.~A. Gavreev, E.~O. Kiktenko, A.~P. Guglya, A.~R. Efimov,
+dan A.~K. Fedorov,
+``Pitfalls of the sublinear QAOA-based factorization algorithm,''
+\emph{IEEE Access}, vol.~11, pp.~134760--134768, 2023.
+
+\bibitem{tesoro2023}
+\todo{verifikasi nama penulis}
+``Quantum and classical combinatorial optimizations applied to lattice-based
+factorization,'' arXiv:2308.07804, 2023.
+
+\bibitem{schnorr1991}
+C.~P. Schnorr,
+``Factoring integers and computing discrete logarithms via diophantine
+approximation,'' dalam \emph{Advances in Cryptology -- EUROCRYPT '91},
+LNCS vol.~547, pp.~281--293, Springer, 1991.
+
+\bibitem{schnorr2021}
+C.~P. Schnorr,
+``Fast factoring integers by SVP algorithms, corrected,''
+Cryptology ePrint Archive, Paper 2021/933, 2021.
+\url{https://eprint.iacr.org/2021/933}
+
+\bibitem{lll1982}
+A.~K. Lenstra, H.~W. Lenstra, dan L.~Lovász,
+``Factoring polynomials with rational coefficients,''
+\emph{Mathematische Annalen}, vol.~261, pp.~515--534, 1982.
+
+\bibitem{babai1986}
+L.~Babai,
+``On Lovász' lattice reduction and the nearest lattice point problem,''
+\emph{Combinatorica}, vol.~6, no.~1, pp.~1--13, 1986.
+
+\bibitem{farhi2014}
+E.~Farhi, J.~Goldstone, dan S.~Gutmann,
+``A quantum approximate optimization algorithm,'' arXiv:1411.4028, 2014.
+
+\bibitem{aaronson2023}
+S.~Aaronson,
+``Cargo cult quantum factoring,'' \emph{Shtetl-Optimized} (blog), Januari
+2023. \url{https://scottaaronson.blog/?p=6957}
+
+\bibitem{qiskit2024}
+A.~Javadi-Abhari \emph{et al.},
+``Quantum computing with Qiskit,'' arXiv:2405.08810, 2024.
+
+\bibitem{nist_pqc}
+National Institute of Standards and Technology,
+\emph{FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard},
+2024.
+
+\end{thebibliography}
+
+\end{document}
