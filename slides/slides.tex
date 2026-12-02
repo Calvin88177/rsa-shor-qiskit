@@ -43,6 +43,10 @@ Muhammad Fatih Irkham Mauludi (13524004)}
       (Gidney, 2025).
     \item Klaim 2022: RSA-2048 cukup dengan 372 qubit (Schnorr--QAOA).
   \end{itemize}
+  \medskip
+  \textbf{Tujuan:} mensimulasikan Shor dengan Qiskit, membandingkan
+  \emph{oracle compiled} dan \emph{honest} di bawah \emph{noise}, serta
+  menilai klaim 372 qubit.
 \end{frame}
 
 \begin{frame}{Rumusan Masalah dan Batasan}
@@ -84,12 +88,21 @@ Muhammad Fatih Irkham Mauludi (13524004)}
     \[
       c = m^e \bmod N, \qquad m = c^d \bmod N
     \]
+    Benar karena $ed = 1 + k\varphi(N)$ dan teorema Euler:
+    $c^d \equiv m \cdot (m^{\varphi(N)})^k \equiv m$.
     \column{0.46\textwidth}
     \textbf{Hubungan dengan faktorisasi}
     \begin{itemize}
       \item Mengetahui $p, q$ $\Rightarrow$ $\varphi(N)$ $\Rightarrow$ $d$
       \item Mengetahui $d$ setara dengan memfaktorkan $N$
       \item Faktorisasi efisien mematahkan RSA
+    \end{itemize}
+    \medskip
+    \textbf{Contoh \texttt{RSA-1}}
+    \begin{itemize}
+      \item $N = 15 = 3 \times 5$, $\varphi(N) = 8$
+      \item $e = 3$, $d = 3$ ($3 \cdot 3 \equiv 1 \bmod 8$)
+      \item $m = 8$: $c = 8^3 \bmod 15 = 2$
     \end{itemize}
   \end{columns}
 \end{frame}
@@ -110,6 +123,8 @@ Muhammad Fatih Irkham Mauludi (13524004)}
     \item $C\text{-}U^{2^j}$ dikendalikan qubit penghitung ke-$j$
     \item $\mathrm{QFT}^\dagger$, lalu ukur: $\tilde\theta = \tilde y / 2^t \approx \theta$
   \end{enumerate}
+  Resolusi fase $1/2^t$: eksak jika $\theta\,2^t$ bulat; jika tidak,
+  aproksimasi terbaik muncul dengan peluang $\ge 4/\pi^2 \approx 0{,}41$.
 \end{frame}
 
 \begin{frame}{Sistem Kuantum Terbuka dan Model \emph{Noise}}
@@ -125,6 +140,9 @@ Muhammad Fatih Irkham Mauludi (13524004)}
       \]
     \item \textbf{Entropi Shannon} distribusi keluaran:
       $H = -\sum_y P(y)\log_2 P(y)$, maksimum $H = t$ bit
+    \item \textbf{Dampak pada QPE:} interferensi pada $\mathrm{QFT}^\dagger$
+      rusak, puncak $s/r$ teredam, distribusi menuju seragam
+      ($H/t \to 1$); makin dalam rangkaian, makin besar \emph{error}
   \end{itemize}
 \end{frame}
 
@@ -140,6 +158,7 @@ Muhammad Fatih Irkham Mauludi (13524004)}
         \[ p, q = \gcd(a^{r/2} \mp 1, N) \]
       \item \emph{Continued fractions}: $\tilde\theta \approx s/r$
         $\Rightarrow$ kandidat $r$
+      \item Basis acak memenuhi syarat dengan peluang $\ge 1/2$
     \end{itemize}
     \column{0.48\textwidth}
     \textbf{Bagian kuantum}
@@ -149,6 +168,8 @@ Muhammad Fatih Irkham Mauludi (13524004)}
         $\frac{1}{\sqrt{r}} \sum_{s} \ket{u_s} = \ket{1}$
       \item QPE dengan register kerja $\ket{1}$ menghasilkan
         $\theta = s/r$ dengan peluang sama
+      \item $r$ pulih utuh hanya jika $\gcd(s, r) = 1$ $\Rightarrow$
+        keberhasilan per pengukuran $\varphi(r)/r$
     \end{itemize}
   \end{columns}
 \end{frame}
@@ -174,8 +195,38 @@ Muhammad Fatih Irkham Mauludi (13524004)}
     \end{itemize}
   \end{columns}
   \medskip
+  \centering\small
+  \begin{tabular}{lcc}
+    \toprule
+    Qubit total & \emph{Compiled} & \emph{Honest} \\
+    \midrule
+    \texttt{RSA-1} ($N = 15$) & 12 & 18 \\
+    \texttt{RSA-2} ($N = 21$) & 13 & 22 \\
+    \bottomrule
+  \end{tabular}
+
+  \raggedright\normalsize
   \alert{Smolin dkk.\ (2013):} memilih $a$ berorde kecil pada $N$ besar sama
   sulitnya dengan memfaktorkan $N$.
+\end{frame}
+
+\begin{frame}{Rangkaian \texttt{RSA-1}: \emph{Compiled}}
+  \centering
+  \includegraphics[width=\textwidth]{rangkaian_RSA-1_compiled.pdf}
+
+  \small $N = 15$, $a = 7$ ($r = 4$), 12 qubit: 8 qubit penghitung + 4 qubit
+  kerja. Urutan: $H^{\otimes 8}$ $\to$ $C\text{-}U_a^{2^j}$ $\to$
+  $\mathrm{QFT}^\dagger$ $\to$ ukur. Karena $r = 4$, hanya blok $j = 0, 1$
+  yang nontrivial.
+\end{frame}
+
+\begin{frame}{Rangkaian \texttt{RSA-1}: \emph{Honest}}
+  \centering
+  \includegraphics[height=0.62\textheight]{rangkaian_RSA-1_honest.pdf}
+
+  \small $N = 15$, 18 qubit: 8 penghitung + 4 register $x$ + 5 akumulator $b$
+  + 1 \emph{ancilla}. Tiap blok $C\text{-}U_a^{2^j}$ dibangun dari penjumlah
+  Draper, tanpa memakai informasi tentang $r$.
 \end{frame}
 
 \section{Simulasi dan Hasil}
@@ -208,7 +259,12 @@ Muhammad Fatih Irkham Mauludi (13524004)}
     \end{itemize}
     \medskip
     \textbf{Simulasi:} \texttt{qiskit-aer} untuk rangkaian kecil, evolusi
-    \emph{statevector} terkompresi untuk modulus besar
+    \emph{statevector} terkompresi untuk modulus besar (\emph{honest} 20 bit
+    butuh 82 qubit, $>140$ TB)
+    \medskip
+
+    \emph{Noise} per langkah QPE dikalibrasi dari jumlah \texttt{u} dan
+    \texttt{cx} hasil transpilasi
   \end{columns}
 \end{frame}
 
@@ -230,23 +286,40 @@ Muhammad Fatih Irkham Mauludi (13524004)}
 
   \medskip
   \footnotesize $\gamma/\gamma_0 = 1$ untuk skenario \emph{noisy}.
-  $^*$Basis acak menemukan $\gcd(a, N) > 1$ secara klasik.
+  $^*$Basis acak menemukan $\gcd(a, N) > 1$ secara klasik, tanpa QPE.
+
+  \medskip
+  \raggedright\normalsize
+  \begin{itemize}
+    \item Ideal: keberhasilan stabil $25\%$--$51\%$, tidak bergantung pada ukuran $N$
+    \item \emph{Noisy}: \emph{honest} turun ke $\le 2\%$ mulai 7 bit;
+      \emph{compiled} masih $1{,}4\%$--$35\%$
+  \end{itemize}
 \end{frame}
 
 \begin{frame}{Hasil: Distribusi Fase dan Keberhasilan QPE}
   \centering
-  \includegraphics[width=\textwidth]{combined_4way_distribusi_sukses.pdf}
+  \includegraphics[width=0.85\textwidth]{combined_4way_distribusi_sukses.pdf}
 
-  \small Distribusi $\tilde\theta$ teragregasi (kiri) dan peluang
-  keberhasilan QPE per sampel (kanan), 27 sampel
+  \raggedright\small
+  \begin{itemize}
+    \item Kiri: distribusi $\tilde\theta$ teragregasi; skenario ideal punya
+      puncak tajam di $s/r$, skenario \emph{noisy} mendatar
+    \item Kanan: keberhasilan QPE per sampel (27 sampel); \emph{honest noisy}
+      jatuh ke nol untuk modulus besar
+  \end{itemize}
 \end{frame}
 
 \begin{frame}{Hasil: Sweep Dekoherensi}
   \centering
-  \includegraphics[width=\textwidth]{combined_4way_dekoherensi_sweep.pdf}
+  \includegraphics[width=0.85\textwidth]{combined_4way_dekoherensi_sweep.pdf}
 
-  \small Peluang keberhasilan rata-rata (kiri) dan entropi ternormalisasi
-  $H/t$ (kanan) untuk $\gamma/\gamma_0 \in [0, 4]$
+  \raggedright\small
+  \begin{itemize}
+    \item Kiri: keberhasilan rata-rata menurun seiring $\gamma/\gamma_0$ naik
+    \item Kanan: entropi $H/t$ jenuh menuju 1 (\emph{maximally mixed state});
+      informasi fase hilang sepenuhnya
+  \end{itemize}
 \end{frame}
 
 \section{Pembahasan}
@@ -294,6 +367,9 @@ Muhammad Fatih Irkham Mauludi (13524004)}
         perangkat keras
     \end{itemize}
   \end{columns}
+  \medskip
+  \alert{Pelajaran:} demonstrasi \emph{compiled} yang berhasil di perangkat
+  \emph{noisy} bukan bukti bahwa Shor siap memecahkan RSA.
 \end{frame}
 
 \begin{frame}{Studi Kasus: Klaim RSA-2048 dengan 372 Qubit}
@@ -315,6 +391,9 @@ Muhammad Fatih Irkham Mauludi (13524004)}
       \item Heuristik tanpa jaminan percepatan, berbeda dengan Shor
     \end{itemize}
   \end{columns}
+  \medskip
+  \alert{Pelajaran:} jumlah qubit kecil tidak bermakna tanpa jaminan bahwa
+  algoritmanya berhasil pada ukuran besar.
 \end{frame}
 
 \section{Kesimpulan}
@@ -404,22 +483,6 @@ Muhammad Fatih Irkham Mauludi (13524004)}
     Relevansi RSA nyata & Tidak & Ya \\
     \bottomrule
   \end{tabular}
-\end{frame}
-
-\begin{frame}{Rangkaian \texttt{RSA-1}: \emph{Compiled}}
-  \centering
-  \includegraphics[width=\textwidth]{rangkaian_RSA-1_compiled.pdf}
-
-  \small $N = 15$, $a = 7$ ($r = 4$): 8 qubit penghitung + 4 qubit kerja;
-  hanya blok $j = 0, 1$ yang nontrivial
-\end{frame}
-
-\begin{frame}{Rangkaian \texttt{RSA-1}: \emph{Honest}}
-  \centering
-  \includegraphics[height=0.68\textheight]{rangkaian_RSA-1_honest.pdf}
-
-  \small 18 qubit: 8 penghitung + 4 register $x$ + 5 akumulator $b$ +
-  1 \emph{ancilla}
 \end{frame}
 
 \begin{frame}{\emph{Classical Post-processing}}
