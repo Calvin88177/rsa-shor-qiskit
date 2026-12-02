@@ -19,7 +19,6 @@ Muhammad Fatih Irkham Mauludi (13524004)}
 
 \begin{document}
 
-% ------------------------------------------------------------------
 \begin{frame}
   \titlepage
 \end{frame}
@@ -28,9 +27,7 @@ Muhammad Fatih Irkham Mauludi (13524004)}
   \tableofcontents
 \end{frame}
 
-% ==================================================================
 \section{Pendahuluan}
-% ==================================================================
 
 \begin{frame}{Latar Belakang}
   \begin{itemize}
@@ -71,9 +68,7 @@ Muhammad Fatih Irkham Mauludi (13524004)}
   \end{columns}
 \end{frame}
 
-% ==================================================================
 \section{Landasan Teori}
-% ==================================================================
 
 \begin{frame}{Kriptosistem RSA}
   \begin{columns}[T]
@@ -133,41 +128,231 @@ Muhammad Fatih Irkham Mauludi (13524004)}
   \end{itemize}
 \end{frame}
 
-% ==================================================================
 \section{Mekanisme dan Arsitektur}
-% ==================================================================
 
 \begin{frame}{Reduksi Faktorisasi ke \emph{Order Finding}}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \textbf{Bagian klasik}
+    \begin{itemize}
+      \item Orde $r$: terkecil dengan $a^r \equiv 1 \pmod N$
+      \item $r$ genap, $a^{r/2} \not\equiv -1$:
+        \[ p, q = \gcd(a^{r/2} \mp 1, N) \]
+      \item \emph{Continued fractions}: $\tilde\theta \approx s/r$
+        $\Rightarrow$ kandidat $r$
+    \end{itemize}
+    \column{0.48\textwidth}
+    \textbf{Bagian kuantum}
+    \begin{itemize}
+      \item $U_a \ket{y} = \ket{ay \bmod N}$
+      \item Nilai eigen $e^{2\pi i s/r}$, dan
+        $\frac{1}{\sqrt{r}} \sum_{s} \ket{u_s} = \ket{1}$
+      \item QPE dengan register kerja $\ket{1}$ menghasilkan
+        $\theta = s/r$ dengan peluang sama
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Dua Arsitektur \emph{Oracle Modular Exponentiation}}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \textbf{Compiled oracle}
+    \begin{itemize}
+      \item Basis $a$ dipilih terarah ($4 \le r \le 16$)
+      \item Register kerja dikompresi ke orbit $\langle a \rangle$:
+        $\lceil \log_2 r \rceil \le 4$ qubit
+      \item \texttt{cx} berskala $O(n)$
+      \item Butuh pengetahuan orde $r$
+    \end{itemize}
+    \column{0.48\textwidth}
+    \textbf{Honest gate-level}
+    \begin{itemize}
+      \item Basis $a$ diundi acak
+      \item $2n + 3$ qubit (Beauregard) dengan penjumlah QFT Draper
+      \item \texttt{cx} berskala $O(n^3)$
+      \item Tanpa pengetahuan $p$, $q$, atau $r$
+    \end{itemize}
+  \end{columns}
+  \medskip
+  \alert{Smolin dkk.\ (2013):} memilih $a$ berorde kecil pada $N$ besar sama
+  sulitnya dengan memfaktorkan $N$.
+\end{frame}
+
+\section{Simulasi dan Hasil}
+
+\begin{frame}{Desain Eksperimen}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Dataset:} 27 sampel RSA,
+    \texttt{RSA-1} ($N = 15$, 4 bit) hingga \texttt{RSA-27}
+    ($N = 1\,022\,117$, 20 bit)
+    \medskip
+
+    \textbf{Empat skenario}
+    \begin{center}
+      \begin{tabular}{lcc}
+        \toprule
+        & Ideal & \emph{Noisy} \\
+        \midrule
+        \emph{Compiled} & 1 & 2 \\
+        \emph{Honest}   & 3 & 4 \\
+        \bottomrule
+      \end{tabular}
+    \end{center}
+    \column{0.46\textwidth}
+    \textbf{Noise nominal} ($\gamma/\gamma_0 = 1$)
+    \begin{itemize}
+      \item $T_1 = 100\,\mu$s, $T_2 = 80\,\mu$s
+      \item $p_1 = 0{,}05\%$, $p_2 = 0{,}5\%$
+      \item Sweep $\gamma/\gamma_0 \in [0, 4]$
+    \end{itemize}
+    \medskip
+    \textbf{Simulasi:} \texttt{qiskit-aer} untuk rangkaian kecil, evolusi
+    \emph{statevector} terkompresi untuk modulus besar
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Hasil: Peluang Keberhasilan}
+  \centering
+  \small
+  \begin{tabular}{lrrcccc}
+    \toprule
+    Sampel & $N$ & Bit & \emph{Comp.} Ideal & \emph{Comp.} \emph{Noisy} & \emph{Hon.} Ideal & \emph{Hon.} \emph{Noisy} \\
+    \midrule
+    \texttt{RSA-1}  & 15   & 4  & $50{,}0\%$ & $35{,}1\%$ & $100{,}0\%^*$ & $8{,}0\%$ \\
+    \texttt{RSA-2}  & 21   & 5  & $32{,}5\%$ & $8{,}9\%$  & $31{,}6\%$ & $4{,}5\%$ \\
+    \texttt{RSA-4}  & 35   & 6  & $33{,}4\%$ & $1{,}4\%$  & $33{,}2\%$ & $100{,}0\%^*$ \\
+    \texttt{RSA-8}  & 143  & 8  & $51{,}2\%$ & $21{,}4\%$ & $51{,}2\%$ & $0{,}3\%$ \\
+    \texttt{RSA-12} & 667  & 10 & $42{,}6\%$ & $2{,}0\%$  & $36{,}8\%$ & $0{,}4\%$ \\
+    \texttt{RSA-15} & 1517 & 11 & $50{,}6\%$ & $4{,}5\%$  & $25{,}3\%$ & $0{,}1\%$ \\
+    \bottomrule
+  \end{tabular}
+
+  \medskip
+  \footnotesize $\gamma/\gamma_0 = 1$ untuk skenario \emph{noisy}.
+  $^*$Basis acak menemukan $\gcd(a, N) > 1$ secara klasik.
+\end{frame}
+
+\begin{frame}{Hasil: Distribusi Fase dan Keberhasilan QPE}
+  \centering
+  \includegraphics[width=\textwidth]{combined_4way_distribusi_sukses.pdf}
+
+  \small Distribusi $\tilde\theta$ teragregasi (kiri) dan peluang
+  keberhasilan QPE per sampel (kanan), 27 sampel
+\end{frame}
+
+\begin{frame}{Hasil: Sweep Dekoherensi}
+  \centering
+  \includegraphics[width=\textwidth]{combined_4way_dekoherensi_sweep.pdf}
+
+  \small Peluang keberhasilan rata-rata (kiri) dan entropi ternormalisasi
+  $H/t$ (kanan) untuk $\gamma/\gamma_0 \in [0, 4]$
+\end{frame}
+
+\section{Pembahasan}
+
+\begin{frame}{Keberhasilan Ideal Sesuai Teori Bilangan}
   \begin{itemize}
-    \item Orde $r$: bilangan bulat positif terkecil dengan $a^r \equiv 1 \pmod N$
-    \item Jika $r$ genap:
-      \[
-        (a^{r/2} - 1)(a^{r/2} + 1) \equiv 0 \pmod N
-      \]
-    \item Jika $a^{r/2} \not\equiv -1 \pmod N$:
-      \[
-        p = \gcd(a^{r/2} - 1, N), \qquad q = \gcd(a^{r/2} + 1, N)
-      \]
-    \item Peluang basis acak memenuhi syarat $\ge 1/2$
+    \item Keberhasilan ideal konsisten di pita $31\%$--$51\%$, bukan $100\%$
+    \item Puncak $s/r$ muncul dengan peluang $1/r$, tetapi $r$ pulih utuh
+      hanya jika $\gcd(s, r) = 1$ $\Rightarrow$ batas teoretis $\varphi(r)/r$
+  \end{itemize}
+  \medskip
+  \centering
+  \begin{tabular}{cccc}
+    \toprule
+    $r$ & Sampel & $\varphi(r)/r$ & Simulasi \\
+    \midrule
+    4  & \texttt{RSA-1}, \texttt{RSA-8}, \texttt{RSA-15} & $50{,}0\%$ & $50{,}0\%$, $51{,}2\%$, $50{,}6\%$ \\
+    6  & \texttt{RSA-2} & $33{,}3\%$ & $32{,}5\%$ \\
+    10 & \texttt{RSA-3} & $40{,}0\%$ & $40{,}0\%$ \\
+    12 & \texttt{RSA-4} & $33{,}3\%$ & $33{,}4\%$ \\
+    \bottomrule
+  \end{tabular}
+
+  \medskip
+  \raggedright
+  Tanpa \emph{noise}, Shor hanya butuh $O(1)$ pengulangan untuk $N$ berapa pun.
+\end{frame}
+
+\begin{frame}{Jurang \emph{Compiled Noisy} vs \emph{Honest Noisy}}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \textbf{Honest: runtuh eksponensial}
+    \begin{itemize}
+      \item \texttt{cx} tumbuh $O(n^3)$
+      \item Keberhasilan QPE: $8{,}0\%$ (4 bit) $\to$ $2{,}0\%$ (7--8 bit)
+        $\to$ $0{,}1\%$ (11 bit) $\to$ $0\%$
+      \item Entropi $H/t \to 1$
+    \end{itemize}
+    \column{0.48\textwidth}
+    \textbf{Compiled: ketahanan semu}
+    \begin{itemize}
+      \item Bertahan $1{,}4\%$--$35{,}1\%$ hingga 11 bit
+      \item \texttt{RSA-8} ($r = 4$, $n_{\text{work}} = 2$): $21{,}4\%$
+      \item Berasal dari pengetahuan awal tentang $r$, bukan keunggulan
+        perangkat keras
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Studi Kasus: Klaim RSA-2048 dengan 372 Qubit}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \textbf{Klaim (Yan dkk., 2022)}
+    \begin{itemize}
+      \item Lattice Schnorr: relasi \emph{smooth} sebagai CVP
+      \item LLL + Babai, lalu Hamiltonian Ising \emph{all-to-all} diselesaikan
+        dengan QAOA
+      \item Dimensi \emph{lattice} sublinear $\Rightarrow$ 372 qubit
+    \end{itemize}
+    \column{0.48\textwidth}
+    \textbf{Bantahan}
+    \begin{itemize}
+      \item Khattar \& Yosri: gagal di atas $\sim$70--80 bit, bahkan dengan
+        \emph{optimizer} sempurna
+      \item Aboumrad dkk.: heuristik klasik lebih baik dari QAOA
+      \item Heuristik tanpa jaminan percepatan, berbeda dengan Shor
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\section{Kesimpulan}
+
+\begin{frame}{Implikasi terhadap Keamanan RSA}
+  \begin{itemize}
+    \item RSA-2048 dengan Shor: $<1$ juta qubit fisik \emph{noisy}
+      (\emph{gate error rate} $10^{-3}$), $<1$ minggu
+    \item Tanpa \emph{error correction}, arsitektur \emph{honest} sudah runtuh
+      sebelum modulus 12 bit
+    \item Era NISQ maupun skema variasional belum mengancam RSA-2048
+    \item Ancaman \emph{harvest now, decrypt later} tetap ada
+      $\Rightarrow$ migrasi ke \emph{post-quantum cryptography} (ML-KEM, FIPS 203)
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Operator Uniter $U_a$}
-  \[
-    U_a \ket{y} = \ket{ay \bmod N}
-  \]
-  \begin{itemize}
-    \item Vektor eigen, dengan nilai eigen $e^{2\pi i s/r}$:
-      \[
-        \ket{u_s} = \frac{1}{\sqrt{r}} \sum_{k=0}^{r-1}
-        e^{-2\pi i s k / r} \ket{a^k \bmod N}
-      \]
-    \item Superposisi seluruh vektor eigen:
-      $\frac{1}{\sqrt{r}} \sum_{s} \ket{u_s} = \ket{1}$
-    \item Register kerja diinisialisasi di $\ket{1}$ $\Rightarrow$ QPE
-      menghasilkan $\theta = s/r$ dengan peluang sama
-  \end{itemize}
+\begin{frame}{Kesimpulan}
+  \begin{enumerate}
+    \item Mengetahui $p, q$ cukup untuk memulihkan kunci privat $d$.
+    \item \emph{Compiled oracle}: $n_{\text{work}} \le 4$, \texttt{cx}
+      $O(n)$, tetapi butuh pengetahuan orde; \emph{honest}: $2n + 3$ qubit,
+      \texttt{cx} $O(n^3)$, tanpa asumsi awal.
+    \item Ideal (27 sampel, 4--20 bit): keberhasilan QPE invarian pada pita
+      $\varphi(r)/r \approx 31\%$--$51\%$. Dengan \emph{noise}, \emph{honest}
+      runtuh eksponensial dari $8{,}0\%$ ke $0\%$ di atas 11 bit, $H/t \to 1$.
+    \item Klaim 372 qubit tidak dapat dipertahankan; Shor dengan
+      \emph{error correction} tetap satu-satunya jalur kuantum yang terbukti.
+  \end{enumerate}
 \end{frame}
+
+\begin{frame}
+  \centering
+  \Huge Terima kasih
+\end{frame}
+
+\appendix
+
+\section{Backup}
 
 \begin{frame}{Pendekatan 1: \emph{Compiled Oracle}}
   \begin{itemize}
@@ -249,10 +434,6 @@ Muhammad Fatih Irkham Mauludi (13524004)}
   \end{enumerate}
 \end{frame}
 
-% ==================================================================
-\section{Simulasi dan Hasil}
-% ==================================================================
-
 \begin{frame}{Arsitektur Perangkat Lunak}
   Python 3.12.3, \texttt{qiskit} 2.5.2, \texttt{qiskit-aer} 0.17.2;
   2048 \emph{shots}, \texttt{SEED = 42}
@@ -290,61 +471,6 @@ Muhammad Fatih Irkham Mauludi (13524004)}
   \]
 \end{frame}
 
-\begin{frame}{Dataset dan Empat Skenario}
-  \begin{columns}[T]
-    \column{0.45\textwidth}
-    \textbf{Dataset (27 sampel)}
-    \begin{itemize}
-      \item \texttt{RSA-1}: $N = 15 = 3 \times 5$
-      \item \texttt{RSA-2}: $N = 21 = 3 \times 7$
-      \item \texttt{RSA-8}: $N = 143 = 11 \times 13$
-      \item \texttt{RSA-15}: $N = 1517 = 37 \times 41$
-      \item \texttt{RSA-27}: $N = 1\,022\,117 = 1009 \times 1013$
-    \end{itemize}
-    \column{0.5\textwidth}
-    \textbf{Skenario}
-    \begin{center}
-      \begin{tabular}{lcc}
-        \toprule
-        & Ideal & \emph{Noisy} \\
-        \midrule
-        \emph{Compiled} & 1 & 2 \\
-        \emph{Honest}   & 3 & 4 \\
-        \bottomrule
-      \end{tabular}
-    \end{center}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Hasil: Peluang Keberhasilan}
-  \centering
-  \small
-  \begin{tabular}{lrrcccc}
-    \toprule
-    Sampel & $N$ & Bit & \emph{Comp.} Ideal & \emph{Comp.} \emph{Noisy} & \emph{Hon.} Ideal & \emph{Hon.} \emph{Noisy} \\
-    \midrule
-    \texttt{RSA-1}  & 15   & 4  & $50{,}0\%$ & $35{,}1\%$ & $100{,}0\%^*$ & $8{,}0\%$ \\
-    \texttt{RSA-2}  & 21   & 5  & $32{,}5\%$ & $8{,}9\%$  & $31{,}6\%$ & $4{,}5\%$ \\
-    \texttt{RSA-4}  & 35   & 6  & $33{,}4\%$ & $1{,}4\%$  & $33{,}2\%$ & $100{,}0\%^*$ \\
-    \texttt{RSA-8}  & 143  & 8  & $51{,}2\%$ & $21{,}4\%$ & $51{,}2\%$ & $0{,}3\%$ \\
-    \texttt{RSA-12} & 667  & 10 & $42{,}6\%$ & $2{,}0\%$  & $36{,}8\%$ & $0{,}4\%$ \\
-    \texttt{RSA-15} & 1517 & 11 & $50{,}6\%$ & $4{,}5\%$  & $25{,}3\%$ & $0{,}1\%$ \\
-    \bottomrule
-  \end{tabular}
-
-  \medskip
-  \footnotesize $\gamma/\gamma_0 = 1$ untuk skenario \emph{noisy}.
-  $^*$Basis acak menemukan $\gcd(a, N) > 1$ secara klasik.
-\end{frame}
-
-\begin{frame}{Hasil: Distribusi Fase dan Keberhasilan QPE}
-  \centering
-  \includegraphics[width=\textwidth]{combined_4way_distribusi_sukses.pdf}
-
-  \small Distribusi $\tilde\theta$ teragregasi (kiri) dan peluang
-  keberhasilan QPE per sampel (kanan), 27 sampel
-\end{frame}
-
 \begin{frame}{Hasil: Kompleksitas Komputasi}
   \centering
   \includegraphics[width=\textwidth]{combined_4way_waktu_kompleksitas.pdf}
@@ -353,40 +479,15 @@ Muhammad Fatih Irkham Mauludi (13524004)}
   jumlah \texttt{cx} terhadap $n$ (kanan)
 \end{frame}
 
-\begin{frame}{Hasil: Sweep Dekoherensi}
-  \centering
-  \includegraphics[width=\textwidth]{combined_4way_dekoherensi_sweep.pdf}
-
-  \small Peluang keberhasilan rata-rata (kiri) dan entropi ternormalisasi
-  $H/t$ (kanan) untuk $\gamma/\gamma_0 \in [0, 4]$
-\end{frame}
-
-% ==================================================================
-\section{Pembahasan}
-% ==================================================================
-
-\begin{frame}{Keberhasilan Ideal Sesuai Teori Bilangan}
+\begin{frame}{Penskalaan Waktu Simulasi}
   \begin{itemize}
-    \item Keberhasilan ideal konsisten di pita $31\%$--$51\%$, bukan $100\%$
-    \item Puncak $s/r$ muncul dengan peluang $1/r$, tetapi $r$ pulih utuh
-      hanya jika $\gcd(s, r) = 1$ $\Rightarrow$ batas teoretis $\varphi(r)/r$
+    \item \emph{Compiled Ideal} hampir konstan ($\approx 0{,}01$--$0{,}06$ s):
+      evolusi terbatas pada subruang berdimensi $r \le 16$
+    \item Lonjakan \emph{Compiled Noisy} pada \texttt{RSA-1} (2,55 s) dan
+      \texttt{RSA-2} (9,12 s): lintasan Kraus penuh di \texttt{AerSimulator}
+      sebelum beralih ke simulator subruang
+    \item \emph{Honest Ideal} tumbuh sebagai $O(t \cdot N) = O(n\,2^n)$
   \end{itemize}
-  \medskip
-  \centering
-  \begin{tabular}{cccc}
-    \toprule
-    $r$ & Sampel & $\varphi(r)/r$ & Simulasi \\
-    \midrule
-    4  & \texttt{RSA-1}, \texttt{RSA-8}, \texttt{RSA-15} & $50{,}0\%$ & $50{,}0\%$, $51{,}2\%$, $50{,}6\%$ \\
-    6  & \texttt{RSA-2} & $33{,}3\%$ & $32{,}5\%$ \\
-    10 & \texttt{RSA-3} & $40{,}0\%$ & $40{,}0\%$ \\
-    12 & \texttt{RSA-4} & $33{,}3\%$ & $33{,}4\%$ \\
-    \bottomrule
-  \end{tabular}
-
-  \medskip
-  \raggedright
-  Tanpa \emph{noise}, Shor hanya butuh $O(1)$ pengulangan untuk $N$ berapa pun.
 \end{frame}
 
 \begin{frame}{Jalur Klasik $\gcd(a, N) > 1$}
@@ -404,42 +505,6 @@ Muhammad Fatih Irkham Mauludi (13524004)}
       kuantum dari keberuntungan klasik
   \end{itemize}
 \end{frame}
-
-\begin{frame}{Jurang \emph{Compiled Noisy} vs \emph{Honest Noisy}}
-  \begin{columns}[T]
-    \column{0.48\textwidth}
-    \textbf{Honest: runtuh eksponensial}
-    \begin{itemize}
-      \item \texttt{cx} tumbuh $O(n^3)$
-      \item Keberhasilan QPE: $8{,}0\%$ (4 bit) $\to$ $2{,}0\%$ (7--8 bit)
-        $\to$ $0{,}1\%$ (11 bit) $\to$ $0\%$
-      \item Entropi $H/t \to 1$
-    \end{itemize}
-    \column{0.48\textwidth}
-    \textbf{Compiled: ketahanan semu}
-    \begin{itemize}
-      \item Bertahan $1{,}4\%$--$35{,}1\%$ hingga 11 bit
-      \item \texttt{RSA-8} ($r = 4$, $n_{\text{work}} = 2$): $21{,}4\%$
-      \item Berasal dari pengetahuan awal tentang $r$, bukan keunggulan
-        perangkat keras
-    \end{itemize}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Penskalaan Waktu Simulasi}
-  \begin{itemize}
-    \item \emph{Compiled Ideal} hampir konstan ($\approx 0{,}01$--$0{,}06$ s):
-      evolusi terbatas pada subruang berdimensi $r \le 16$
-    \item Lonjakan \emph{Compiled Noisy} pada \texttt{RSA-1} (2,55 s) dan
-      \texttt{RSA-2} (9,12 s): lintasan Kraus penuh di \texttt{AerSimulator}
-      sebelum beralih ke simulator subruang
-    \item \emph{Honest Ideal} tumbuh sebagai $O(t \cdot N) = O(n\,2^n)$
-  \end{itemize}
-\end{frame}
-
-% ==================================================================
-\section{Studi Kasus: Klaim 372 Qubit}
-% ==================================================================
 
 \begin{frame}{Algoritma Schnorr--QAOA (Yan dkk., 2022)}
   \begin{itemize}
@@ -488,36 +553,6 @@ Muhammad Fatih Irkham Mauludi (13524004)}
   \normalsize Jumlah qubit kecil tidak berarti apa-apa tanpa jaminan keberhasilan.
 \end{frame}
 
-% ==================================================================
-\section{Kesimpulan}
-% ==================================================================
-
-\begin{frame}{Implikasi terhadap Keamanan RSA}
-  \begin{itemize}
-    \item RSA-2048 dengan Shor: $<1$ juta qubit fisik \emph{noisy}
-      (\emph{gate error rate} $10^{-3}$), $<1$ minggu
-    \item Tanpa \emph{error correction}, arsitektur \emph{honest} sudah runtuh
-      sebelum modulus 12 bit
-    \item Era NISQ maupun skema variasional belum mengancam RSA-2048
-    \item Ancaman \emph{harvest now, decrypt later} tetap ada
-      $\Rightarrow$ migrasi ke \emph{post-quantum cryptography} (ML-KEM, FIPS 203)
-  \end{itemize}
-\end{frame}
-
-\begin{frame}{Kesimpulan}
-  \begin{enumerate}
-    \item Mengetahui $p, q$ cukup untuk memulihkan kunci privat $d$.
-    \item \emph{Compiled oracle}: $n_{\text{work}} \le 4$, \texttt{cx}
-      $O(n)$, tetapi butuh pengetahuan orde; \emph{honest}: $2n + 3$ qubit,
-      \texttt{cx} $O(n^3)$, tanpa asumsi awal.
-    \item Ideal (27 sampel, 4--20 bit): keberhasilan QPE invarian pada pita
-      $\varphi(r)/r \approx 31\%$--$51\%$. Dengan \emph{noise}, \emph{honest}
-      runtuh eksponensial dari $8{,}0\%$ ke $0\%$ di atas 11 bit, $H/t \to 1$.
-    \item Klaim 372 qubit tidak dapat dipertahankan; Shor dengan
-      \emph{error correction} tetap satu-satunya jalur kuantum yang terbukti.
-  \end{enumerate}
-\end{frame}
-
 \begin{frame}{Saran}
   \begin{itemize}
     \item Eksekusi rangkaian \emph{honest} kecil pada IBM Quantum dengan
@@ -545,11 +580,6 @@ Muhammad Fatih Irkham Mauludi (13524004)}
     \item W.~Aboumrad, D.~Widdows, dan A.~Kaushik, arXiv:2308.07804 (2023).
     \item A.~Javadi-Abhari dkk., arXiv:2405.08810 (2024).
   \end{itemize}
-\end{frame}
-
-\begin{frame}
-  \centering
-  \Huge Terima kasih
 \end{frame}
 
 \end{document}
