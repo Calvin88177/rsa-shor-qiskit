@@ -23,11 +23,8 @@
 \newtheorem{definisi}{Definisi}
 \newtheorem{lema}{Lema}
 
-% Penanda bagian yang masih harus diisi
-\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO:} #1\textbf{]}}}
-
 \lstset{
-  basicstyle=\ttfamily\small,
+  basicstyle=\ttfamily\footnotesize,
   keywordstyle=\color{blue!70!black}\bfseries,
   commentstyle=\color{green!40!black}\itshape,
   stringstyle=\color{orange!70!black},
@@ -38,7 +35,7 @@
 
 % ------------------------------------------------------------------
 \title{\textbf{Algoritma Shor dan Ancamannya terhadap Kriptosistem RSA:\\
-Analisis Teoretis dan Simulasi dengan Qiskit}}
+Analisis Teoretis, Perbandingan Arsitektur Oracle, dan Simulasi Sistem Kuantum Terbuka dengan Qiskit}}
 \author{Calvin Sabastian Tanzil (10223025)\\
 Muhammad Fatih Irkham Mauludi (13524004)\\[2pt]
 \small Institut Teknologi Bandung\\
@@ -52,23 +49,35 @@ Muhammad Fatih Irkham Mauludi (13524004)\\[2pt]
 Keamanan kriptosistem RSA bertumpu pada asumsi bahwa memfaktorkan bilangan
 bulat besar $N = pq$ tidak dapat dilakukan secara efisien oleh komputer klasik.
 Algoritma Shor menunjukkan bahwa komputer kuantum dapat menyelesaikan masalah
-tersebut dalam waktu polinomial terhadap jumlah bit $N$. Makalah ini membahas
+tersebut dalam waktu polinomial terhadap panjang bit $N$. Makalah ini membahas
 landasan matematis RSA, prinsip komputasi kuantum yang relevan, serta
-mekanisme dan arsitektur rangkaian algoritma Shor, kemudian
-mengimplementasikannya dalam simulator Qiskit untuk kasus RSA
-\emph{toy-sized}. Simulasi dilakukan pada dua parameter RSA \emph{toy-sized}, yaitu $N = 15$
-($p=3, q=5$) dan $N = 21$ ($p=3, q=7$), baik pada kondisi ideal maupun dengan
-model \emph{noise} sistem kuantum terbuka berupa relaksasi termal ($T_1, T_2$) dan
-\emph{depolarizing error}. Hasil simulasi menunjukkan bahwa pada kondisi ideal,
-algoritma Shor berhasil menemukan orde periodik dan memulihkan kunci privat
-RSA pada kedua modulus, sedangkan penambahan \emph{noise} memperlebar puncak
-\emph{phase estimation}, meningkatkan entropi distribusi keluaran, serta menurunkan
-peluang keberhasilan secara lebih tajam pada rangkaian $N = 21$ yang memiliki
-kedalaman \emph{gate} lebih besar.
+mekanisme algoritma Shor melalui perbandingan sistematis antara dua paradigma
+konstruksi \emph{oracle} \emph{modular exponentiation}: pendekatan
+\emph{compiled oracle} yang memanfaatkan prakomputasi basis berorde kecil
+($4 \le r \le 16$) dan pendekatan \emph{honest gate-level} berbasis penjumlah
+modular QFT Draper $2n+3$ qubit tanpa pengetahuan awal mengenai faktor maupun
+orde periodik. Implementasi modular dibangun menggunakan Python dan Qiskit
+pada 27 sampel uji RSA (\texttt{RSA-1} hingga \texttt{RSA-27}, berukuran
+4-bit hingga 20-bit modulus) di bawah empat skenario eksperimen: \emph{Compiled
+Ideal}, \emph{Compiled Noisy}, \emph{Honest Ideal}, dan \emph{Honest Noisy}
+yang dimodelkan dengan relaksasi termal ($T_1, T_2$) serta \emph{depolarizing
+error}. Hasil simulasi menunjukkan bahwa pada kondisi ideal, peluang
+keberhasilan \emph{Quantum Phase Estimation} (QPE) berskala invarian terhadap
+ukuran bit pada rentang teoritis $\varphi(r)/r \approx 31\%\text{--}51\%$.
+Sebaliknya, pada kondisi \emph{noisy}, pertumbuhan jumlah \emph{gate}
+\texttt{cx} berorde $O(n^3)$ pada arsitektur \emph{honest} menyebabkan
+keruntuhan eksponensial peluang keberhasilan QPE dari $8{,}0\%$ (4-bit)
+menjadi $0{,}1\%$ (11-bit) hingga $0\%$ pada 20-bit seiring jenuhnya entropi
+Shannon menuju batas maksimal campuran ($H/t \to 1$), sedangkan rangkaian
+\emph{compiled} bertahan lebih lama karena kompresi subruang kerja
+($n_{\text{work}} \le 4$). Makalah ini juga mengkaji secara kritis klaim
+pemecahan RSA-2048 dengan 372 qubit melalui algoritma hibrid Schnorr--QAOA
+dan menunjukkan mengapa jalur kuantum dengan \emph{error correction} tetap
+menjadi satu-satunya ancaman teoretis yang terbukti terhadap RSA.
 
 \medskip
 \noindent\textbf{Kata kunci:} RSA, algoritma Shor, \emph{quantum phase estimation},
-\emph{quantum Fourier transform}, Qiskit.
+\emph{compiled oracle}, penjumlah QFT Draper, Schnorr--QAOA, sistem kuantum terbuka, Qiskit.
 \end{abstract}
 
 % ==================================================================
@@ -95,60 +104,90 @@ Pada tahun 1994, Peter Shor menunjukkan bahwa sebuah komputer kuantum dapat
 memfaktorkan $N$ dalam waktu polinomial, kira-kira $O\big((\log N)^3\big)$
 operasi \emph{gate} \cite{shor1997}. Hasil ini mengubah pemahaman tentang
 batas keamanan kriptografi kunci publik dan menjadi salah satu motivasi utama
-pengembangan komputer kuantum sekaligus \emph{post-quantum cryptography} \cite{nist_pqc}. Walaupun komputer kuantum
-saat ini belum mampu menjalankan algoritma Shor pada ukuran kunci yang
-relevan, memahami cara kerja algoritma ini penting untuk menilai urgensi
-migrasi ke skema kriptografi yang tahan kuantum.
+pengembangan komputer kuantum sekaligus \emph{post-quantum cryptography} \cite{nist_pqc}.
+Namun, menjalankan algoritma Shor pada RSA-2048 membutuhkan koreksi galat
+kuantum berskala besar---diperkirakan sekitar 20 juta qubit fisik berderau
+selama 8 jam pada analisis tahun 2021 \cite{gidney2021}, dan turun menjadi di
+bawah satu juta qubit pada optimasi tahun 2025 \cite{gidney2025}. Selain itu,
+demonstrasi eksperimental algoritma Shor di literatur sering kali
+menggunakan penyederhanaan rangkaian berbasis pengetahuan awal faktor
+(\emph{compiled circuits}) \cite{smolin2013}, yang menyembunyikan biaya
+sesungguhnya dari aritmetika modular kuantum umum tanpa \emph{compilation}.
 
-Ancaman kuantum terhadap RSA juga memunculkan klaim-klaim yang perlu disikapi
-secara kritis. Pada akhir 2022, Yan dkk.\ mengklaim bahwa algoritma hibrid
-yang menggabungkan reduksi lattice Schnorr dengan \emph{Quantum Approximate
-Optimization Algorithm} (QAOA) hanya membutuhkan 372 qubit fisik untuk
-menantang RSA-2048 \cite{yan2022}, jauh lebih sedikit daripada kebutuhan
-algoritma Shor. Klaim ini kemudian dibantah melalui analisis dan reproduksi
-numerik independen \cite{grebnev2023,khattar2023}. Makalah ini membahas klaim
-tersebut sebagai studi kasus pembanding untuk menegaskan perbedaan antara
-algoritma kuantum dengan percepatan yang terbukti dan heuristik yang tidak.
+Tingginya kebutuhan sumber daya algoritma Shor mendorong munculnya klaim-klaim
+heuristik yang perlu disikapi secara kritis. Pada Desember 2022, Yan dkk.\
+mengunggah makalah yang mengusulkan algoritma faktorisasi hibrid
+klasik--kuantum dengan menggabungkan reduksi lattice Schnorr dan \emph{Quantum
+Approximate Optimization Algorithm} (QAOA) \cite{yan2022}. Mereka mengklaim
+jumlah qubit hanya berskala $O(\log N / \log\log N)$, mendemonstrasikannya
+pada bilangan hingga 48 bit dengan 10 qubit superkonduktor, dan memperkirakan
+bahwa rangkaian dengan 372 qubit fisik dan kedalaman ribuan cukup untuk
+menantang RSA-2048. Klaim tersebut kemudian dikritik oleh para pakar
+komputasi kuantum \cite{aaronson2023} dan dibantah melalui analisis serta
+reproduksi numerik independen \cite{grebnev2023,khattar2023,aboumrad2023}.
+Makalah ini membandingkan secara kuantitatif arsitektur \emph{compiled} dan
+\emph{honest gate-level} algoritma Shor di bawah pengaruh dekoherensi sistem
+kuantum terbuka, sekaligus membedah mekanisme serta kelemahan matematis klaim
+Schnorr--QAOA 372 qubit sebagai studi kasus pembanding.
 
 \subsection{Rumusan Masalah}
 \begin{enumerate}[label=\arabic*.]
   \item Bagaimana landasan matematis kriptosistem RSA dan mengapa keamanannya
-        bergantung pada masalah faktorisasi?
-  \item Bagaimana mekanisme dan arsitektur rangkaian kuantum algoritma Shor,
-        termasuk konstruksi \emph{oracle}-nya?
-  \item Bagaimana hasil simulasi algoritma Shor menggunakan Qiskit untuk kasus
-        RSA berukuran kecil, dan apa yang dapat disimpulkan dari hasil tersebut?
+        bergantung pada masalah faktorisasi bilangan bulat besar?
+  \item Bagaimana perbedaan mekanisme dan kompleksitas \emph{gate} antara
+        arsitektur \emph{compiled oracle} dan arsitektur \emph{honest gate-level}
+        (penjumlah modular QFT Draper) dalam algoritma Shor?
+  \item Bagaimana kinerja kedua arsitektur tersebut di bawah kondisi ideal dan
+        \emph{noisy} (sistem kuantum terbuka) pada skala modulus 4-bit hingga 20-bit?
+  \item Mengapa klaim pemecahan RSA-2048 dengan 372 qubit melalui algoritma
+        hibrid Schnorr--QAOA tidak dapat dipertahankan secara matematis maupun
+        eksperimental?
 \end{enumerate}
 
 \subsection{Tujuan}
 \begin{enumerate}[label=\arabic*.]
-  \item Menjelaskan dasar teori bilangan yang melandasi RSA.
-  \item Menguraikan mekanisme algoritma Shor beserta arsitektur rangkaiannya.
-  \item Mengimplementasikan dan menganalisis simulasi algoritma Shor
-        menggunakan Qiskit.
+  \item Menjelaskan dasar teori bilangan yang melandasi kriptosistem RSA beserta
+        varian dan serangan klasiknya.
+  \item Menguraikan arsitektur rangkaian algoritma Shor secara lengkap, baik
+        dengan metode \emph{compiled oracle} maupun penjumlah modular QFT Draper
+        $2n+3$ qubit.
+  \item Mengimplementasikan dan menganalisis simulasi modular empat skenario
+        (\emph{Compiled Ideal}, \emph{Compiled Noisy}, \emph{Honest Ideal}, dan
+        \emph{Honest Noisy}) pada 27 sampel RSA menggunakan Qiskit serta
+        menganalisis batas keruntuhan koherensi era NISQ.
+  \item Membedah formulasi lattice Schnorr dan Hamiltonian Ising pada metode
+        Schnorr--QAOA untuk mengevaluasi klaim kebutuhan 372 qubit pada RSA-2048.
 \end{enumerate}
 
 \subsection{Batasan Masalah}
 \begin{enumerate}[label=\arabic*.]
-  \item Kasus yang disimulasikan adalah dua konfigurasi RSA \emph{toy-sized},
-        yaitu $N = 15$ ($p=3, q=5$) dan $N = 21$ ($p=3, q=7$), dengan variasi
-        basis $a$ untuk mengamati kasus keberhasilan maupun kegagalan.
-  \item Simulasi dijalankan pada simulator klasik (\texttt{qiskit-aer}), bukan
-        pada perangkat keras kuantum fisik.
-  \item Pengaruh sistem kuantum terbuka dimodelkan melalui simulasi \emph{noise}
-        relaksasi termal ($T_1, T_2$) dan \emph{depolarizing error} pada \emph{gate}
-        satu dan dua qubit, tanpa penerapan \emph{quantum error correction}.
-  \item Konstruksi \emph{oracle} \emph{modular exponentiation} bersifat \emph{compiled}
-        (\emph{compiled oracle}) khusus untuk $N = 15$ (pergeseran bit 4 qubit)
-        dan $N = 21$ (subruang siklik 3 qubit) agar kedalaman rangkaian dapat
-        disimulasikan secara efisien.
+  \item Dataset pengujian terdiri atas 27 pasangan bilangan prima RSA
+        (\texttt{RSA-1} dengan $N = 15$ berpanjang 4 bit hingga \texttt{RSA-27}
+        dengan $N = 1{,}022{,}117$ berpanjang 20 bit) yang disimpan dalam format
+        JSON terstruktur (\texttt{rsa\_samples.json}).
+  \item Simulasi dijalankan pada simulator klasik (\texttt{qiskit-aer} dan
+        evolusi \emph{statevector} terkompresi) tanpa \emph{quantum error correction}.
+  \item Pengaruh sistem kuantum terbuka dimodelkan melalui relaksasi termal
+        ($T_1, T_2$) dan \emph{depolarizing error} pada \emph{gate} satu dan dua
+        qubit dengan variasi faktor laju dekoherensi $\gamma/\gamma_0 \in [0, 4]$.
+  \item Untuk menjaga traktabilitas memori klasik pada modulus besar ($n > 5$
+        bit, di mana rangkaian penuh membutuhkan hingga $82$ qubit), simulasi
+        \emph{honest} mengekstrak jumlah gerbang \texttt{u} dan \texttt{cx}
+        langsung dari transpiler Qiskit pada satu blok \emph{modular exponentiation}
+        Draper, lalu mengeksekusi QPE iteratif pada ruang permutasi $N$-dimensi
+        dengan kanal depolarisasi terkalibrasi gerbang.
+  \item Evaluasi terhadap algoritma Schnorr--QAOA difokuskan pada analisis
+        struktur matematis lattice--Ising dan tinjauan reproduksi numerik dari
+        literatur independen.
 \end{enumerate}
 
 \subsection{Sistematika Penulisan}
 Bab~\ref{sec:teori} memaparkan landasan teori RSA dan komputasi kuantum.
-Bab~\ref{sec:mekanisme} menguraikan mekanisme dan arsitektur algoritma Shor.
-Bab~\ref{sec:implementasi} menyajikan implementasi Qiskit beserta hasil dan
-pembahasannya. Bab~\ref{sec:kesimpulan} berisi kesimpulan dan saran.
+Bab~\ref{sec:mekanisme} menguraikan mekanisme algoritma Shor serta perbandingan
+arsitektur rangkaian \emph{compiled} dan \emph{honest}.
+Bab~\ref{sec:implementasi} menyajikan arsitektur perangkat lunak modular,
+hasil simulasi 27 sampel, pembahasan, serta analisis kritis studi kasus
+Schnorr--QAOA 372 qubit. Bab~\ref{sec:kesimpulan} berisi kesimpulan dan saran.
 
 % ==================================================================
 \section{Landasan Teori}\label{sec:teori}
@@ -216,45 +255,22 @@ sehingga diperoleh modulus
 \begin{equation*}
   N = p \cdot q = 211463707796206571.
 \end{equation*}
-Bob menetapkan eksponen enkripsi
+Bob menetapkan eksponen enkripsi $e = 9007$ dan mengirimkan kunci publik $(N, e)$
+kepada Alice. Pesan teks \emph{cat} yang dikodekan dua digit per huruf
+($\text{a} = 01$ hingga $\text{z} = 26$) menjadi $m = 30120$, lalu dienkripsi
+menjadi
 \begin{equation*}
-  e = 9007,
+  c \equiv 30120^{9007} \equiv 113535859035722866 \pmod{N}.
 \end{equation*}
-lalu mengirimkan kunci publik $(N, e)$ kepada Alice.
-
-Misalkan Alice ingin mengirimkan pesan teks \emph{cat}. Dengan mengodekan
-huruf menggunakan dua digit dimulai dari $\text{a} = 01$ hingga $\text{z} = 26$
-(agar huruf \text{a} di awal pesan tidak hilang sebagai nol di depan seperti
-pada pengodean $\text{a} = 00$), pesan tersebut direpresentasikan sebagai
-bilangan bulat
-\begin{equation*}
-  m = 30120.
-\end{equation*}
-Alice kemudian menghitung \emph{ciphertext}
-\begin{equation*}
-  c \equiv m^e \equiv 30120^{9007} \equiv 113535859035722866 \pmod{N},
-\end{equation*}
-dan mengirimkannya kepada Bob.
-
-Karena Bob mengetahui faktor prima $p$ dan $q$, ia dapat menghitung
-$\varphi(N) = (p-1)(q-1)$ dan menggunakan algoritma Euclid yang diperluas
-untuk memperoleh eksponen dekripsi $d$ yang memenuhi
-$de \equiv 1 \pmod{(p-1)(q-1)}$, yaitu
-\begin{equation*}
-  d = 116402471153538991.
-\end{equation*}
-Untuk memulihkan pesan asli, Bob menghitung
-\begin{equation*}
-  c^d \equiv 113535859035722866^{116402471153538991} \equiv 30120 \pmod{N},
-\end{equation*}
-sehingga pesan semula \emph{cat} berhasil didekripsi.
+Dengan eksponen privat $d = 116402471153538991$, Bob mendekripsi pesan melalui
+$c^d \equiv 30120 \pmod{N}$.
 
 \paragraph{Hubungan dengan faktorisasi.}
 Siapa pun yang mengetahui $p$ dan $q$ dapat menghitung $\varphi(N)$ lalu
-memperoleh $d$ dengan algoritma Euclid yang diperluas. Dengan demikian,
-kemampuan memfaktorkan $N$ secara efisien cukup untuk mematahkan RSA. Inilah
-alasan mengapa algoritma faktorisasi yang efisien, baik klasik maupun kuantum,
-merupakan ancaman langsung terhadap RSA.
+memperoleh $d$ dengan algoritma Euclid yang diperluas. Sebaliknya, mengetahui
+$d$ juga setara secara probabilistik dengan kemampuan memfaktorkan $N$
+\cite{boneh1999}. Dengan demikian, kemampuan memfaktorkan $N$ secara efisien
+cukup untuk mematahkan RSA.
 
 \subsection{Varian Implementasi Kriptosistem RSA}\label{sec:varian_rsa}
 
@@ -263,67 +279,24 @@ bit yang sebanding dengan modulus $N$ ($\approx \log_2 N$ bit), sehingga proses
 dekripsi $m = c^d \bmod N$ membutuhkan kompleksitas komputasi $O\big((\log N)^3\big)$.
 Untuk meningkatkan efisiensi dekripsi dan penandatanganan digital tanpa
 mengorbankan kompatibilitas dengan format kunci publik standar, dikembangkan
-sejumlah varian implementasi RSA \cite{boneh2002}.
+sejumlah varian implementasi RSA \cite{boneh2002}:
 
 \subsubsection{RSA dengan \emph{Chinese Remainder Theorem} (RSA-CRT)}
 Quisquater dan Couvreur \cite{quisquater1982} mengusulkan percepatan dekripsi
-RSA dengan memanfaatkan pengetahuan pemilik kunci privat atas faktor prima $p$
-dan $q$. Alih-alih menghitung $c^d \bmod N$ secara langsung, pemilik kunci
-melakukan prakomputasi parameter
-\begin{equation}
-  d_p = d \bmod (p-1), \qquad d_q = d \bmod (q-1), \qquad
-  q_{\mathrm{inv}} = q^{-1} \bmod p.
-\end{equation}
-Saat mendekripsi \emph{ciphertext} $c$, dua \emph{modular exponentiation} berukuran
-setengah panjang bit ($n/2$ bit) dihitung secara terpisah:
-\begin{equation}
-  m_1 = c^{d_p} \bmod p, \qquad m_2 = c^{d_q} \bmod q,
-\end{equation}
-kemudian hasilnya digabungkan melalui algoritma Garner untuk memperoleh
-pesan asli $m$:
-\begin{equation}
-  h = q_{\mathrm{inv}}(m_1 - m_2) \bmod p, \qquad m = m_2 + h \cdot q.
-\end{equation}
-Karena panjang eksponen dan modulus masing-masing berkurang setengahnya,
-kompleksitas setiap cabang turun menjadi $(1/2)^3 = 1/8$ dari eksponensiasi
-penuh, sehingga total dekripsi RSA-CRT berjalan sekitar empat kali lebih
-cepat dibandingkan RSA standar \cite{quisquater1982, boneh2002}.
+RSA dengan prakomputasi $d_p = d \bmod (p-1)$, $d_q = d \bmod (q-1)$, dan
+$q_{\mathrm{inv}} = q^{-1} \bmod p$. Dua \emph{modular exponentiation} berukuran
+$n/2$ bit dievaluasi terpisah ($m_1 = c^{d_p} \bmod p$, $m_2 = c^{d_q} \bmod q$)
+lalu digabungkan melalui algoritma Garner $m = m_2 + (q_{\mathrm{inv}}(m_1 - m_2) \bmod p)\cdot q$,
+memberikan percepatan sekitar empat kali lipat \cite{quisquater1982, boneh2002}.
 
-\subsubsection{Multi-Prime RSA}
-Multi-Prime RSA menggeneralisasi modulus menjadi hasil kali $k \ge 3$
-bilangan prima berbeda, $N = p_1 p_2 \cdots p_k$, dengan fungsi totient Euler
-$\varphi(N) = \prod_{i=1}^{k}(p_i - 1)$ \cite{collins1998}. Dekripsi
-dijalankan menggunakan RSA-CRT pada $k$ cabang paralel modulo $p_i$,
-masing-masing berukuran $(\log_2 N)/k$ bit. Secara teoretis, pendekatan ini
-memberikan percepatan hingga $k^2/4$ kali dibandingkan RSA-CRT dua prima
-(misalnya sekitar $2{,}25\times$ lebih cepat untuk $k=3$ pada modulus
-2048-bit) \cite{boneh2002}. Meskipun kompatibel mundur dengan standar PKCS~\#1,
-jumlah faktor $k$ harus dibatasi agar ukuran tiap prima $p_i$ tidak cukup
-kecil untuk difaktorkan oleh \emph{Elliptic Curve Method} (ECM).
-
-\subsubsection{Multi-Power RSA (Varian Takagi)}
-Takagi \cite{takagi1998} memperkenalkan varian menggunakan modulus berbentuk
-$N = p^{k-1} q$ (umumnya $N = p^2 q$ untuk $k=3$) dengan
-$\varphi(N) = p^{k-2}(p-1)(q-1)$. Pada skema ini, dekripsi dilakukan modulo
-$q$ secara biasa dan modulo $p^{k-1}$ menggunakan teknik \emph{Hensel lifting}
-(ekspansi $p$-adik). Keunggulannya adalah \emph{modular exponentiation} utama hanya
-perlu dievaluasi modulo $p$ dan $q$ yang berukuran $n/k$ bit tanpa perlu
-melakukan eksponensiasi penuh modulo $p^{k-1}$, sehingga mempercepat dekripsi
-pada arsitektur prosesor dengan lebar kata terbatas \cite{takagi1998, boneh2002}.
-
-\subsubsection{Rebalanced RSA}
-Pada perangkat dengan sumber daya terbatas seperti kartu pintar
-(\emph{smart card}), beban komputasi dekripsi dapat dikurangi dengan membalik
-kebiasaan pemilihan eksponen publik kecil. Dalam \emph{Rebalanced RSA}
-\cite{wiener1990, boneh2002}, parameter CRT $d_p$ dan $d_q$ dipilih berukuran
-kecil terlebih dahulu (misalnya 160 bit) dengan syarat $\gcd(d_p, p-1) = 1$,
-$\gcd(d_q, q-1) = 1$, dan $d_p \equiv d_q \pmod{\gcd(p-1, q-1)}$. Nilai $d$
-kemudian direkonstruksi lewat CRT, sementara eksponen publik
-$e \equiv d^{-1} \pmod{\varphi(N)}$ menjadi berukuran penuh ($\approx \log_2 N$
-bit), sehingga beban komputasi dipindahkan ke pihak pengirim atau verifikator.
-
-Perbandingan karakteristik utama keempat varian tersebut dirangkum pada
-Tabel~\ref{tab:varian_rsa}.
+\subsubsection{Multi-Prime dan Multi-Power RSA}
+Multi-Prime RSA menggunakan $N = p_1 p_2 \cdots p_k$ ($k \ge 3$) dengan CRT pada
+$k$ cabang paralel \cite{collins1998}, sedangkan Multi-Power RSA varian Takagi
+\cite{takagi1998} menggunakan modulus $N = p^{k-1}q$ dan teknik \emph{Hensel
+lifting} modulo $p^{k-1}$. Adapun \emph{Rebalanced RSA} \cite{wiener1990, boneh2002}
+memilih $d_p, d_q$ berukuran kecil (misalnya 160 bit) untuk mempercepat
+dekripsi pada kartu pintar (\emph{smart card}) dengan mengorbankan ukuran $e$.
+Perbandingan keempat varian dirangkum pada Tabel~\ref{tab:varian_rsa}.
 
 \begin{table}[h]
   \centering
@@ -342,597 +315,665 @@ Tabel~\ref{tab:varian_rsa}.
   \end{tabular}
 \end{table}
 
-
 \subsection{Serangan Klasik terhadap RSA}\label{sec:serangan_klasik}
 
-Selain upaya memfaktorkan modulus $N$ secara langsung, keamanan RSA juga
-bergantung pada pemilihan parameter kunci, skema \emph{padding}, serta
-integritas implementasi perangkat keras. Dalam makalah survei klasiknya,
-Boneh \cite{boneh1999} mengklasifikasikan serangan klasik terhadap RSA ke
-dalam empat kategori utama.
-
-\subsubsection{Serangan Elementer (\emph{Elementary Attacks})}
-Serangan elementer mengeksploitasi penyalahgunaan parameter kunci atau
-penggunaan RSA tanpa skema pengacakan pesan (\emph{textbook RSA})
-\cite{boneh1999}:
-\begin{itemize}
-  \item \textbf{Serangan Modulus Bersama (\emph{Common Modulus Attack}):}
-        Apabila satu modulus $N$ digunakan bersama oleh beberapa pengguna
-        dengan pasangan eksponen $(e_1, d_1)$ dan $(e_2, d_2)$, pemegang
-        $(e_1, d_1)$ dapat memanfaatkan kelipatan $e_1 d_1 - 1 = k\varphi(N)$
-        untuk memfaktorkan $N$ secara efisien. Selain itu, jika pesan $m$ yang
-        sama dienkripsi menggunakan dua eksponen publik yang koprima
-        ($\gcd(e_1, e_2) = 1$) menjadi $c_1 = m^{e_1} \bmod N$ dan
-        $c_2 = m^{e_2} \bmod N$, penyadap dapat menemukan bilangan bulat
-        $u, v$ melalui algoritma Euclid yang diperluas sehingga
-        $u e_1 + v e_2 = 1$, lalu memulihkan pesan tanpa kunci privat melalui
-        $m = c_1^u c_2^v \bmod N$.
-  \item \textbf{Eksploitasi Sifat Homomorfik (\emph{Blinding}):}
-        Karena $(m_1 m_2)^e \equiv m_1^e m_2^e \pmod N$, penyerang yang ingin
-        mendekripsi \emph{ciphertext} target $c$ dapat memilih bilangan acak
-        $r \in \mathbb{Z}_N^*$, mengirimkan $c' = c \cdot r^e \bmod N$ ke
-        dekriptor, dan membagi hasilnya $m' \equiv m r \pmod N$ dengan $r$.
-\end{itemize}
-
-\subsubsection{Serangan Eksponen Privat Kecil (\emph{Low Private Exponent Attacks})}
-Untuk mempercepat proses dekripsi tanpa menggunakan CRT, perancang sistem
-terkadang memilih eksponen privat $d$ yang kecil. Namun, Wiener
-\cite{wiener1990} membuktikan bahwa apabila $q < p < 2q$ dan
-$d < \frac{1}{3}N^{1/4}$, persamaan kunci $ed - k\varphi(N) = 1$ memenuhi
-ketaksamaan
-\begin{equation}
-  \left|\frac{e}{N} - \frac{k}{d}\right| < \frac{1}{2d^2},
-\end{equation}
-sehingga pecahan rahasia $k/d$ pasti muncul sebagai salah satu konvergen
-dalam ekspansi \emph{continued fractions} dari $e/N$.
-Boneh dan Durfee kemudian memperluas batas kerentanan ini menggunakan teknik
-\emph{lattice basis reduction} hingga mencapai
-$d < N^{0{,}292}$ \cite{boneh1999}.
-
-\subsubsection{Serangan Eksponen Publik Kecil (\emph{Low Public Exponent Attacks})}
-Pemilihan eksponen publik kecil seperti $e = 3$ sangat populer untuk
-mempercepat enkripsi dan verifikasi \emph{signature}, tetapi menimbulkan
-kerentanan serius apabila pesan tidak diberi \emph{padding} acak yang memadai
-\cite{boneh1999}:
-\begin{itemize}
-  \item \textbf{Serangan Siaran H\aa stad (\emph{H\aa stad's Broadcast Attack}):}
-        Jika pesan $m$ yang sama dikirimkan kepada $k \ge e$ penerima dengan
-        modulus berbeda $N_1, N_2, \dots, N_k$ menggunakan $e = 3$, penyadap
-        dapat menggabungkan $c_i \equiv m^3 \pmod{N_i}$ menggunakan CRT untuk
-        memperoleh $C \equiv m^3 \pmod{\prod_{i=1}^k N_i}$. Karena
-        $m < N_i$ untuk setiap $i$, berlaku $m^3 < \prod_{i=1}^k N_i$,
-        sehingga $m$ dapat dihitung langsung melalui akar pangkat tiga
-        bilangan bulat biasa $m = C^{1/3}$ tanpa aritmetika modular.
-  \item \textbf{Serangan Pesan Berelasi (\emph{Coppersmith \& Franklin--Reiter}):}
-        Dengan menggunakan metode Coppersmith untuk mencari akar polinomial
-        kecil modulo $N$, penyerang dapat memulihkan pesan $m$ apabila
-        sebagian besar bit pesan sudah diketahui (\emph{stereotyped messages})
-        atau apabila dua \emph{ciphertext} berasal dari pesan yang terhubung
-        oleh relasi polinomial linear $m_2 = a m_1 + b \bmod N$ \cite{boneh1999}.
-\end{itemize}
-
-\subsubsection{Serangan Implementasi (\emph{Implementation Attacks})}
-Kategori keempat menyasar kebocoran fisik maupun \emph{error} komputasi pada
-perangkat keras yang menjalankan RSA, alih-alih kelemahan matematis protokol
-\cite{boneh1999}:
-\begin{itemize}
-  \item \textbf{Serangan Waktu (\emph{Timing Attacks}):}
-        Kocher \cite{kocher1996} menunjukkan bahwa variasi waktu eksekusi
-        operasi perkalian modular dalam algoritma \emph{square-and-multiply}
-        berkorelasi dengan nilai bit eksponen privat $d$, sehingga pengukuran
-        waktu dekripsi pada sejumlah besar sampel memungkinkan rekonstruksi
-        $d$ secara bertahap.
-  \item \textbf{\emph{Fault Attacks}:}
-        Pada implementasi RSA-CRT, jika terjadi \emph{fault} perangkat keras sesaat
-        ketika menghitung $m_1 = c^{d_p} \bmod p$ namun perhitungan
-        $m_2 = c^{d_q} \bmod q$ berjalan normal, hasil gabungan $m'$ akan
-        memenuhi $m' \equiv m \pmod q$ tetapi $m' \not\equiv m \pmod p$.
-        Akibatnya, penyerang dapat memfaktorkan modulus $N$ secara seketika
-        melalui $\gcd(m'^e - c, N) = q$ \cite{boneh1999}.
-\end{itemize}
-
-\paragraph{Implikasi terhadap Paradigma Keamanan Klasik.}
-Seluruh serangan klasik yang dirangkum oleh Boneh \cite{boneh1999} dapat
-dimitigasi secara efektif melalui praktik kriptografi modern, antara lain
-penerapan skema \emph{padding} probabilistik (seperti RSA-OAEP dan RSA-PSS),
-pembatasan ukuran $d > N^{0{,}292}$, teknik \emph{blinding} waktu konstan,
-serta verifikasi hasil CRT sebelum keluaran dikirimkan. Oleh sebab itu, dalam
-model komputasi klasik, keamanan RSA tetap bergantung sepenuhnya pada sulitnya
-masalah faktorisasi bilangan bulat besar. Ancaman fundamental baru muncul
-ketika paradigma komputasi beralih ke komputasi kuantum melalui algoritma
-Shor.
-
+Boneh \cite{boneh1999} mengklasifikasikan serangan klasik terhadap RSA ke dalam
+empat kategori utama:
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Serangan Elementer:} Mengeksploitasi penggunaan kembali modulus
+        bersama $N$ oleh beberapa pasangan eksponen $(e_1, e_2)$ yang koprima
+        atau sifat homomorfik perkalian $(m_1 m_2)^e \equiv m_1^e m_2^e \pmod N$
+        pada \emph{textbook RSA} tanpa \emph{padding}.
+  \item \textbf{Serangan Eksponen Privat Kecil:} Wiener \cite{wiener1990}
+        membuktikan bahwa jika $d < \frac{1}{3}N^{1/4}$, pecahan $k/d$ muncul
+        sebagai konvergen \emph{continued fractions} dari $e/N$. Boneh dan
+        Durfee memperluas batas ini melalui reduksi basis \emph{lattice} hingga
+        $d < N^{0{,}292}$ \cite{boneh1999}.
+  \item \textbf{Serangan Eksponen Publik Kecil:} Meliputi serangan siaran
+        H\aa stad pada $e=3$ dengan CRT serta metode Coppersmith untuk pesan
+        berelasi linear atau bit pesan yang sebagian diketahui.
+  \item \textbf{Serangan Implementasi:} Meliputi \emph{timing attack} Kocher
+        \cite{kocher1996} yang mengukur variasi waktu operasi perkalian modular
+        serta \emph{fault attack} pada cabang RSA-CRT ($\gcd(m'^e - c, N) = q$).
+\end{enumerate}
+Seluruh serangan klasik di atas dapat dimitigasi melalui \emph{padding}
+probabilistik (RSA-OAEP dan RSA-PSS), pembatasan $d > N^{0{,}292}$, serta
+\emph{blinding} waktu konstan. Oleh karena itu, dalam paradigma klasik,
+keamanan RSA tetap bertumpu sepenuhnya pada sulitnya faktorisasi $N$.
 
 \subsection{Dasar Komputasi Kuantum}
 
-\subsubsection{Qubit, Register, dan Pengukuran}
-Sebuah qubit adalah sistem kuantum dua tingkat dalam ruang Hilbert
-$\mathbb{C}^2$ dengan keadaan superposisi umum
-\begin{equation}
-  \ket{\psi} = \alpha\ket{0} + \beta\ket{1} = \begin{pmatrix} \alpha \\ \beta \end{pmatrix},
-  \qquad \alpha, \beta \in \mathbb{C}, \quad |\alpha|^2 + |\beta|^2 = 1,
-\end{equation}
-dengan $\{\ket{0}, \ket{1}\}$ menyatakan basis komputasi standar. Faktor fasa
-global $e^{i\gamma}$ tidak teramati secara fisis, sedangkan \emph{fasa relatif}
-antar komponen basis (seperti pada $\ket{\pm} = \frac{1}{\sqrt{2}}(\ket{0} \pm \ket{1})$)
-menentukan pola interferensi kuantum. Ketika qubit diukur pada basis komputasi,
-keadaannya runtuh menjadi $\ket{0}$ dengan peluang $|\alpha|^2$ atau $\ket{1}$
-dengan peluang $|\beta|^2$.
+\subsubsection{Qubit, Register, dan \emph{Gate} Kuantum}
+Sebuah qubit adalah sistem kuantum dua tingkat dengan keadaan umum
+$\ket{\psi} = \alpha\ket{0} + \beta\ket{1}$ dengan $|\alpha|^2 + |\beta|^2 = 1$,
+sementara register $n$-qubit hidup dalam ruang Hilbert berdimensi $2^n$.
+Operasi kuantum disusun dari \emph{gate} uniter dasar seperti $X$, Hadamard $H$,
+rotasi fasa $P(\phi) = \mathrm{diag}(1, e^{i\phi})$, $R_k = P(2\pi/2^k)$,
+rotasi Pauli $R_X(\theta) = e^{-i\theta X/2}$, $R_Z(\theta) = e^{-i\theta Z/2}$,
+$R_{ZZ}(\theta) = e^{-i\theta Z\otimes Z/2}$, \emph{controlled-NOT} (\texttt{cx}),
+serta \emph{controlled-SWAP} (\texttt{cswap} / gerbang Fredkin).
 
-Register berisi $n$ qubit direpresentasikan melalui hasil kali tensor
-$\ket{\psi_1\psi_2\dots\psi_n} = \ket{\psi_1}\otimes\ket{\psi_2}\otimes\dots\otimes\ket{\psi_n}$
-yang hidup dalam ruang Hilbert berdimensi $2^n$ dengan basis
-$\{\ket{x} : x = 0, 1, \dots, 2^n - 1\}$.
-
-\subsubsection{\emph{Gate} Kuantum Dasar}
-\emph{Gate} kuantum adalah operator uniter ($U^\dagger U = I$) yang mentransformasi
-keadaan qubit secara reversibel. \emph{Gate} utama yang digunakan dalam rangkaian
-algoritma Shor meliputi:
-\begin{itemize}
-  \item \textbf{\emph{Gate} Pauli-$X$ dan Hadamard ($H$):} \emph{Gate} $X$ membalik
-        keadaan basis ($X\ket{0}=\ket{1}, X\ket{1}=\ket{0}$), sedangkan \emph{gate}
-        $H$ membangkitkan superposisi seragam:
-        \begin{equation}
-          X = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \qquad
-          H = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}, \qquad
-          H^{\otimes n}\ket{0}^{\otimes n} = \frac{1}{\sqrt{2^n}} \sum_{x=0}^{2^n-1} \ket{x}.
-        \end{equation}
-  \item \textbf{\emph{Gate} Fase ($P(\phi)$ dan $R_k$):} \emph{Gate} fase menggeser fasa
-        relatif komponen $\ket{1}$ tanpa mengubah peluang pengukuran:
-        \begin{equation}
-          P(\phi) = \begin{pmatrix} 1 & 0 \\ 0 & e^{i\phi} \end{pmatrix}, \qquad
-          R_k = P\!\left(\frac{2\pi}{2^k}\right) = \begin{pmatrix} 1 & 0 \\ 0 & e^{2\pi i / 2^k} \end{pmatrix}.
-        \end{equation}
-  \item \textbf{\emph{Gate} Dua Qubit ($\mathrm{CNOT}$ dan $\mathrm{SWAP}$):}
-        \emph{Gate} $\mathrm{CNOT}$ (\texttt{cx}) membalik qubit target apabila
-        qubit kendali bernilai $\ket{1}$, sedangkan $\mathrm{SWAP}$ menukar
-        keadaan dua qubit ($\mathrm{SWAP}\ket{ab} = \ket{ba}$):
-        \begin{equation}
-          \mathrm{CNOT} = \begin{pmatrix}
-            1 & 0 & 0 & 0 \\
-            0 & 1 & 0 & 0 \\
-            0 & 0 & 0 & 1 \\
-            0 & 0 & 1 & 0
-          \end{pmatrix}, \qquad
-          \mathrm{SWAP} = \begin{pmatrix}
-            1 & 0 & 0 & 0 \\
-            0 & 0 & 1 & 0 \\
-            0 & 1 & 0 & 0 \\
-            0 & 0 & 0 & 1
-          \end{pmatrix}.
-        \end{equation}
-\end{itemize}
-
-\subsubsection{\emph{Quantum Fourier Transform} (QFT)}
-QFT pada $n$ qubit adalah transformasi uniter yang memetakan amplitudo basis
-komputasi ke dalam fasa relatif melalui
+\subsubsection{\emph{Quantum Fourier Transform} (QFT) dan Penjumlahan Draper}
+QFT pada $n$ qubit memetakan basis komputasi ke domain fasa melalui
 \begin{equation}
   \mathrm{QFT}\ket{x} = \frac{1}{\sqrt{2^n}} \sum_{k=0}^{2^n-1}
-  e^{2\pi i\, x k / 2^n} \ket{k}.
+  e^{2\pi i\, x k / 2^n} \ket{k}
 \end{equation}
-Rangkaian QFT disusun menggunakan \emph{gate} Hadamard, \emph{gate} rotasi fase
-terkendali $C\text{-}R_k$, dan \emph{gate} $\mathrm{SWAP}$ di akhir untuk
-membalik urutan bit dengan kompleksitas $O(n^2)$ \emph{gate}---jauh lebih efisien
-dibandingkan FFT klasik yang memerlukan $O(n 2^n)$ operasi \cite{nielsen2010}.
-Karena bersifat uniter, inversnya ($\mathrm{QFT}^\dagger$) diperoleh dengan
-membalik urutan \emph{gate} dan mengonjugasikan fasanya.
+dengan kompleksitas $O(n^2)$ \emph{gate} \cite{nielsen2010}. Draper \cite{draper2000}
+menunjukkan bahwa penjumlahan bilangan bulat $b \mapsto (b + a) \bmod 2^n$ dapat
+dilakukan langsung di domain Fourier tanpa qubit \emph{carry} perantara dengan
+menerapkan rotasi fase $P(2\pi a / 2^{j+1})$ pada qubit ke-$j$ dari $\mathrm{QFT}\ket{b}$.
+Pendekatan ini menjadi dasar konstruksi aritmetika modular kuantum Beauregard
+\cite{beauregard2003} yang hanya memerlukan $2n+3$ qubit.
 
 \subsubsection{\emph{Quantum Phase Estimation} (QPE)}
-Misalkan $U$ adalah operator uniter dengan vektor eigen $\ket{u}$ dan nilai
-eigen $e^{2\pi i \theta}$, $\theta \in [0, 1)$. QPE mengestimasi $\theta$
-menggunakan register penghitung berisi $t$ qubit dan register target $\ket{u}$:
-\begin{enumerate}[label=\arabic*.]
-  \item Siapkan $\ket{0}^{\otimes t}\ket{u}$, lalu terapkan $H^{\otimes t}$
-        pada register penghitung.
-  \item Terapkan $U^{2^j}$ terkendali oleh qubit penghitung ke-$j$
-        ($j = 0, \dots, t-1$). Melalui mekanisme \emph{phase kickback}, nilai
-        eigen $e^{2\pi i \theta 2^j}$ dipindahkan ke fasa relatif qubit
-        kendali sehingga keadaan gabungan menjadi
-        \begin{equation}
-          \frac{1}{\sqrt{2^t}} \sum_{k=0}^{2^t-1} e^{2\pi i \theta k}\ket{k}\ket{u}.
-        \end{equation}
-  \item Terapkan $\mathrm{QFT}^\dagger$ pada register penghitung, lalu ukur.
-\end{enumerate}
-Hasil pengukuran $\tilde{y}$ memberikan estimasi $\theta \approx \tilde{y}/2^t$.
-Jika $\theta\, 2^t$ adalah bilangan bulat, estimasinya eksak; jika tidak,
-peluang memperoleh aproksimasi terbaik sedikitnya $4/\pi^2 \approx 0{,}405$
-\cite{nielsen2010}.
+Untuk operator uniter $U$ dengan vektor eigen $\ket{u}$ dan nilai eigen
+$e^{2\pi i \theta}$ ($\theta \in [0, 1)$), QPE menggunakan register penghitung
+$t$-qubit untuk mengekstrak estimasi $\tilde{\theta} = \tilde{y}/2^t$. Ketika
+$\theta\, 2^t$ bukan bilangan bulat, peluang memperoleh hampiran terbaik sedikitnya
+$4/\pi^2 \approx 0{,}405$ \cite{nielsen2010}.
 
 \subsection{Sistem Kuantum Terbuka dan Model \emph{Noise}}\label{sec:sistem_terbuka}
-
-Pada perangkat keras kuantum nyata, qubit tidak terisolasi sempurna melainkan
-berinteraksi dengan lingkungan sehingga mengalami dekoherensi. Keadaan sistem
-kuantum terbuka secara umum tidak lagi dapat dinyatakan sebagai vektor keadaan
-murni $\ket{\psi}$, melainkan menggunakan operator densitas
-\begin{equation}
-  \rho = \sum_i p_i \ket{\psi_i}\bra{\psi_i}, \qquad \mathrm{Tr}(\rho) = 1,
-\end{equation}
-dengan $p_i \ge 0$ dan $\sum_i p_i = 1$ \cite{nielsen2010}. Evolusi keadaan
-\emph{noisy} dimodelkan melalui \emph{quantum channel} $\mathcal{E}(\rho) = \sum_k E_k \rho E_k^\dagger$
-dengan operator Kraus $E_k$ yang memenuhi $\sum_k E_k^\dagger E_k = I$:
-
+Pada perangkat keras nyata, evolusi sistem kuantum terbuka dinyatakan dalam
+operator densitas $\rho$ melalui kanal Kraus $\mathcal{E}(\rho) = \sum_k E_k \rho E_k^\dagger$:
 \begin{itemize}
-  \item \textbf{Relaksasi Termal ($T_1$ dan $T_2$):} Waktu relaksasi energi
-        $T_1$ mencirikan peluruhan spontan keadaan tereksitasi $\ket{1}$ menuju
-        \emph{ground state} $\ket{0}$ (\emph{amplitude damping}), sedangkan waktu
-        \emph{dephasing} $T_2 \le 2T_1$ menggambarkan hilangnya informasi fasa
-        relatif (\emph{dephasing}) akibat fluktuasi lingkungan selama durasi
-        eksekusi \emph{gate} $t_g$.
-  \item \textbf{\emph{Depolarizing Channel}:} Dengan peluang \emph{error} $p$, keadaan sebuah
-        qubit digantikan oleh \emph{maximally mixed state} $I/2$ (atau $I/4$ untuk
-        \emph{gate} dua qubit):
+  \item \textbf{Relaksasi Termal ($T_1, T_2$):} Waktu relaksasi energi $T_1$
+        mengatur peluruhan $\ket{1} \to \ket{0}$, sedangkan waktu \emph{dephasing}
+        $T_2 \le 2T_1$ mengatur hilangnya koherensi fasa selama durasi eksekusi
+        \emph{gate} $t_g$.
+  \item \textbf{\emph{Depolarizing Channel}:} Menggantikan keadaan qubit dengan
+        keadaan campuran maksimal $I/2$ dengan probabilitas kesalahan $p$:
         \begin{equation}
           \mathcal{E}_{\mathrm{dep}}(\rho) = (1 - p)\rho + \frac{p}{3}(X\rho X + Y\rho Y + Z\rho Z).
         \end{equation}
 \end{itemize}
-
-Untuk mengukur tingkat penyebaran distribusi probabilitas hasil pengukuran
-$P(y)$ pada register penghitung berisi $t$ qubit akibat \emph{noise}, digunakan
-\emph{entropi Shannon}:
+Degradasi interferensi QPE diukur melalui \emph{entropi Shannon} ternormalisasi
+$H/t \in [0, 1]$, dengan
 \begin{equation}
-  H = -\sum_{y=0}^{2^t - 1} P(y)\log_2 P(y).
+  H = -\sum_{y=0}^{2^t - 1} P(y)\log_2 P(y),
 \end{equation}
-Semakin kuat dekoherensi, puncak interferensi QPE semakin teredam dan distribusi
-keluaran mendekati distribusi seragam $P(y) = 1/2^t$ dengan nilai entropi
-maksimum $H = t$ bit.
-
-\subsection{Algoritma Shor secara Garis Besar}
-Algoritma Shor memadukan bagian klasik dan bagian kuantum. Bagian kuantumnya
-adalah penerapan QPE untuk mencari \emph{orde} suatu bilangan modulo $N$,
-sedangkan bagian klasiknya mengubah orde tersebut menjadi faktor $N$ melalui
-perhitungan FPB (faktor persekutuan terbesar). Rincian mekanisme dan
-arsitekturnya dibahas pada Bab~\ref{sec:mekanisme}.
-
-\subsection{Qiskit}
-Qiskit adalah \emph{software development kit} sumber terbuka untuk komputasi
-kuantum yang dikembangkan IBM \cite{qiskit2024}. Rangkaian dibangun dengan
-kelas \texttt{QuantumCircuit}, ditranspilasi ke himpunan \emph{gate} dasar dengan
-\texttt{transpile}, lalu dijalankan pada simulator \texttt{AerSimulator}
-dari paket \texttt{qiskit-aer} atau pada perangkat keras IBM Quantum.
-Pada penelitian ini digunakan Python versi \texttt{3.12.3},
-\texttt{qiskit} versi \texttt{2.5.2}, serta
-\texttt{qiskit-aer} versi \texttt{0.17.2}.
+yang bergerak menuju $H/t = 1$ saat distribusi keluaran meluruh menjadi
+derau seragam $P(y) = 1/2^t$.
 
 % ==================================================================
 \section{Mekanisme dan Arsitektur Algoritma}\label{sec:mekanisme}
 % ==================================================================
 
 \subsection{Reduksi Faktorisasi ke \emph{Order Finding}}
-Untuk memfaktorkan bilangan komposit ganjil $N = pq$, dipilih bilangan bulat
-acak $1 < a < N$. Jika $\gcd(a, N) > 1$, faktor nontrivial telah ditemukan
-secara klasik. Jika $\gcd(a, N) = 1$, didefinisikan \emph{orde} $r$ dari $a$
-modulo $N$ sebagai bilangan bulat positif terkecil yang memenuhi
+Untuk memfaktorkan bilangan komposit ganjil $N = pq$, dipilih basis acak
+$1 < a < N$. Jika $\gcd(a, N) > 1$, faktor nontrivial langsung diperoleh secara
+klasik. Jika $\gcd(a, N) = 1$, dicari orde perkalian $r$ terkecil sehingga
+$a^r \equiv 1 \pmod N$. Apabila $r$ genap dan $a^{r/2} \not\equiv \pm 1 \pmod N$,
+faktor nontrivial diperoleh melalui
 \begin{equation}
-  a^r \equiv 1 \pmod N.
+  p = \gcd(a^{r/2} - 1, N), \qquad q = \gcd(a^{r/2} + 1, N),
 \end{equation}
-Apabila $r$ bernilai genap, kongruensi tersebut dapat ditulis sebagai
-\begin{equation}
-  (a^{r/2} - 1)(a^{r/2} + 1) \equiv 0 \pmod N.
-\end{equation}
-Selama $a^{r/2} \not\equiv -1 \pmod N$, baik $(a^{r/2} - 1)$ maupun
-$(a^{r/2} + 1)$ bukan kelipatan $N$, sehingga faktor nontrivial dari $N$
-diperoleh melalui
-\begin{equation}
-  p = \gcd(a^{r/2} - 1, N), \qquad q = \gcd(a^{r/2} + 1, N).
-\end{equation}
-Untuk $N = pq$ dengan $p, q$ prima ganjil berbeda, peluang suatu basis acak
-$a$ menghasilkan $r$ genap dan $a^{r/2} \not\equiv -1 \pmod N$ sekurang-kurangnya
-$1 - 2^{-1} = 1/2$ \cite{nielsen2010}.
+dengan peluang keberhasilan pemilihan basis acak sekurang-kurangnya $1/2$
+\cite{nielsen2010}.
 
 \subsection{Operator Uniter dan Struktur Nilai Eigennya}
-\emph{Order finding} $r$ dipetakan ke masalah \emph{phase estimation} menggunakan operator
-uniter $U_a$ pada register kerja berkapasitas $n$ qubit:
-\begin{equation}
-  U_a \ket{y} = \ket{ay \bmod N}, \qquad 0 \le y < N.
-\end{equation}
-Untuk setiap $s \in \{0, 1, \dots, r-1\}$, keadaan superposisi periodik
-\begin{equation}
-  \ket{u_s} = \frac{1}{\sqrt{r}} \sum_{k=0}^{r-1}
-  e^{-2\pi i s k / r} \ket{a^k \bmod N}
-\end{equation}
-merupakan vektor eigen dari $U_a$ dengan nilai eigen $e^{2\pi i s / r}$.
-Walaupun $\ket{u_s}$ tidak dapat disiapkan langsung karena $r$ belum diketahui,
-penjumlahan seragam seluruh vektor eigen menghasilkan keadaan basis awal yang
-sederhana:
-\begin{equation}
-  \frac{1}{\sqrt{r}} \sum_{s=0}^{r-1} \ket{u_s} = \ket{1}.
-\end{equation}
-Dengan menginisialisasi register kerja pada $\ket{1}$, prosedur QPE bekerja
-secara serentak pada seluruh keadaan eigen $\ket{u_s}$, sehingga pengukuran
-register penghitung menghasilkan salah satu fase $\theta = s/r$ dengan peluang
-sama besar.
+Operator perkalian modular $U_a\ket{y} = \ket{ay \bmod N}$ memiliki vektor
+eigen $\ket{u_s} = \frac{1}{\sqrt{r}}\sum_{k=0}^{r-1} e^{-2\pi i s k/r}\ket{a^k \bmod N}$
+dengan nilai eigen $e^{2\pi i s/r}$. Karena $\frac{1}{\sqrt{r}}\sum_{s=0}^{r-1}\ket{u_s} = \ket{1}$,
+inisialisasi register kerja pada $\ket{1}$ memungkinkan QPE mengukur fasa
+$s/r$ secara serentak.
 
-\subsection{Konstruksi \emph{Oracle Modular Exponentiation}}
-Komponen paling mahal dalam algoritma Shor adalah penerapan \emph{gate} terkendali
-$C\text{-}U_a^{2^j}$ untuk $j = 0, 1, \dots, t-1$. Pada penelitian ini digunakan
-dua pendekatan \emph{oracle} \emph{compiled}:
+\subsection{Perbandingan Dua Arsitektur \emph{Oracle Modular Exponentiation}}
+Perbedaan mendasar antara demonstrasi eksperimental berskala kecil dan
+implementasi algoritma Shor yang skalabel terletak pada cara membangun
+gerbang terkendali $C\text{-}U_a^{2^j}$:
+
+\subsubsection{Pendekatan 1: \emph{Compiled Oracle} (\texttt{shor\_compiled.py})}
+Dalam literatur eksperimental (seperti demonstrasi $N=15$ dan $N=21$), basis
+$a$ dipilih secara terarah agar memiliki orde siklik sangat kecil
+($4 \le r \le 16$) yang memenuhi empat syarat teori bilangan:
 \begin{enumerate}[label=\arabic*.]
-  \item \textbf{Kasus $N = 15$ ($n = 4$ qubit kerja):} Karena $15 = 2^4 - 1$,
-        perkalian dengan $2 \bmod 15$ ekuivalen dengan pergeseran bit siklik
-        ke kiri (tiga \emph{gate} \texttt{SWAP}), sedangkan perkalian dengan
-        $8 \equiv 2^{-1} \bmod 15$ adalah pergeseran siklik ke kanan. Dengan
-        identitas $15 - x = \bar{x}$ pada representasi 4-bit, perkalian untuk
-        $a \in \{7, 11, 13, 14\}$ dibangun dengan menambahkan \emph{gate}
-        $X^{\otimes 4}$.
-  \item \textbf{Kasus $N = 21$ ($n = 3$ qubit kerja):} Untuk basis
-        $a \in \{2, 4, 8\}$, orbit perkalian modular tertutup pada subruang
-        siklik $\langle 2 \rangle \bmod 21 = \{1, 2, 4, 8, 16, 11\}$ berorde 6.
-        Subruang ini dikodekan ke 3 qubit ($\ket{0}$ hingga $\ket{5}$) sehingga
-        $U_a^{2^j}$ direpresentasikan sebagai matriks permutasi uniter
-        $8 \times 8$ yang kemudian dikendalikan oleh qubit penghitung ke-$j$.
-        Berbeda dengan $N = 15$, untuk $a = 2 \pmod{21}$ nilai
-        $2^{2^j} \bmod 21$ tidak pernah mencapai $1$, sehingga seluruh tahap
-        \emph{modular exponentiation} bersifat nontrivial dan menghasilkan kedalaman
-        rangkaian yang lebih tinggi.
+  \item $\gcd(a, N) = 1$,
+  \item orde $r = \operatorname{ord}_N(a)$ berada dalam batas kompak $4 \le r \le 16$,
+  \item $r$ bernilai genap ($r \equiv 0 \pmod 2$),
+  \item $a^{r/2} \not\equiv \pm 1 \pmod N$ sehingga menghasilkan faktor nontrivial.
 \end{enumerate}
+Dengan mengetahui orbit siklik $\langle a \rangle \bmod N$ berdimensi $r$,
+register kerja dikompresi dari $n = \lceil \log_2 N \rceil$ qubit menjadi hanya
+$n_{\text{work}} = \lceil \log_2 r \rceil \le 4$ qubit:
+\begin{itemize}
+  \item \textbf{Khusus $N = 15$ ($n_{\text{work}} = 4$):} Perkalian dengan
+        $2 \bmod 15$ diimplementasikan sebagai pergeseran bit siklik menggunakan
+        tiga gerbang \texttt{SWAP}, dan perkalian untuk $a_{\text{eff}} \in \{7, 11, 13, 14\}$
+        menggunakan komplemen bit $X^{\otimes 4}$.
+  \item \textbf{Modulus $N$ umum ($n_{\text{work}} = \lceil \log_2 r \rceil$):}
+        Permutasi siklik $k \mapsto (k + 2^j) \bmod r$ dikodekan sebagai matriks
+        uniter $2^{n_{\text{work}}} \times 2^{n_{\text{work}}}$ yang dikendalikan
+        oleh qubit penghitung ke-$j$.
+\end{itemize}
+Kompleksitas gerbang \texttt{cx} pada pendekatan ini hanya tumbuh secara linear
+$O(n)$ terhadap panjang bit $N$, tetapi sebagaimana dikritik oleh Smolin dkk.\
+\cite{smolin2013}, pendekatan ini tidak dapat digunakan untuk memecahkan RSA
+nyata karena menemukan basis $a$ berorde kecil $r \le 16$ pada modulus besar
+sama sulitnya dengan memfaktorkan $N$ itu sendiri.
 
-\subsection{Arsitektur Rangkaian Lengkap}
-Kedua skenario menggunakan register penghitung berisi $t = 8$ qubit (resolusi
-fase $1/2^8 = 1/256$), sehingga total kebutuhan qubit adalah $12$ qubit untuk
-$N = 15$ dan $11$ qubit untuk $N = 21$. Rangkaian dimulai dengan penerapan
-$H^{\otimes t}$ pada register penghitung dan inisialisasi keadaan awal register
-kerja, dilanjutkan dengan penerapan beruntun $C\text{-}U_a^{2^j}$, transformasi
-$\mathrm{QFT}^\dagger$, dan pengukuran seluruh register penghitung. Arsitektur
-rangkaian untuk $N = 15, a = 7$ diperlihatkan pada Gambar~\ref{fig:rangkaian}.
+\subsubsection{Pendekatan 2: \emph{Honest Gate-Level} dengan Penjumlah QFT Draper (\texttt{shor\_honest.py})}
+Untuk merepresentasikan algoritma Shor yang jujur tanpa pengetahuan awal
+mengenai $p, q$, maupun $r$, basis $a \in \{2, \dots, N-1\}$ diundi secara
+acak. Jika $\gcd(a, N) = 1$, perkalian modular di tempat
+$\ket{y}\ket{0} \mapsto \ket{(a^{2^j}y)\bmod N}\ket{0}$ dibangun murni dari
+gerbang dasar menggunakan arsitektur $2n+3$ qubit Beauregard \cite{beauregard2003}:
+\begin{enumerate}[label=\arabic*.]
+  \item Register tambahan $\ket{b}$ berukuran $n+1$ qubit ditransformasi ke
+        domain Fourier melalui $\mathrm{QFT}_{\text{noswap}}$.
+  \item Dilakukan $n$ kali penjumlahan modular terkendali ganda
+        $\texttt{cc\_phi\_add\_mod\_N}$ untuk menghitung
+        $b \leftarrow (b + a^{2^j} x) \bmod N$ menggunakan $1$ qubit \emph{ancilla}
+        pengecek \emph{overflow}.
+  \item Setelah $\mathrm{QFT}^\dagger_{\text{noswap}}$ pada $\ket{b}$, gerbang
+        \texttt{cswap} menukar isi register $\ket{x}$ dan $\ket{b}$ secara
+        terkendali.
+  \item Diterapkan invers perkalian modular dengan $(a^{2^j})^{-1} \bmod N$
+        untuk mengosongkan kembali register $\ket{b} \to \ket{0}$ secara
+        reversibel (\emph{uncomputation}).
+\end{enumerate}
+Prakomputasi klasik hanya menghitung $a^{2^j} \bmod N$ dan invers modularnya
+(kompleksitas polinomial $O(n^3)$ tanpa membocorkan informasi faktorisasi).
+Akibatnya, jumlah gerbang \texttt{cx} meningkat sebagai $O(n^3)$ per
+eksponensiasi modular.
 
-\begin{figure}[h]
+\subsection{Arsitektur Rangkaian Lengkap pada Dua Kasus Sampel}
+Untuk mengilustrasikan perbedaan struktural kedua arsitektur secara visual,
+Gambar~\ref{fig:rangkaian_rsa1} dan Gambar~\ref{fig:rangkaian_rsa2} menampilkan
+rangkaian kuantum lengkap untuk dua kasus sampel pertama, yaitu \texttt{RSA-1}
+($N = 15$, $t = 8$ qubit penghitung) dan \texttt{RSA-2} ($N = 21$, $t = 10$
+qubit penghitung).
+
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{../figures/rangkaian_N15.pdf}
-  \caption{Rangkaian lengkap algoritma Shor untuk $N = 15$ dengan basis $a = 7$ ($t = 8$ qubit penghitung dan $n = 4$ qubit kerja).}
-  \label{fig:rangkaian}
+  \includegraphics[width=\textwidth]{../figures/rangkaian_RSA-1_compiled.pdf}\\[6pt]
+  \includegraphics[width=\textwidth]{../figures/rangkaian_RSA-1_honest.pdf}
+  \caption{Perbandingan arsitektur rangkaian lengkap untuk kasus \texttt{RSA-1} ($N = 15$, $t = 8$):
+  (atas) \emph{Compiled Oracle} menggunakan 12 qubit total ($8$ penghitung + $4$ kerja);
+  (bawah) \emph{Honest Gate-Level} menggunakan 18 qubit total ($8$ penghitung + $4$ register $x$ + $5$ akumulator $b$ + $1$ \emph{ancilla}).}
+  \label{fig:rangkaian_rsa1}
 \end{figure}
 
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/rangkaian_RSA-2_compiled.pdf}\\[6pt]
+  \includegraphics[width=\textwidth]{../figures/rangkaian_RSA-2_honest.pdf}
+  \caption{Perbandingan arsitektur rangkaian lengkap untuk kasus \texttt{RSA-2} ($N = 21$, $t = 10$):
+  (atas) \emph{Compiled Oracle} menggunakan 13 qubit total ($10$ penghitung + $3$ kerja untuk $r=6$);
+  (bawah) \emph{Honest Gate-Level} menggunakan 22 qubit total ($10$ penghitung + $5$ register $x$ + $6$ akumulator $b$ + $1$ \emph{ancilla}).}
+  \label{fig:rangkaian_rsa2}
+\end{figure}
+
+Terlihat pada Gambar~\ref{fig:rangkaian_rsa1} dan~\ref{fig:rangkaian_rsa2}
+bahwa untuk $N = 15$ dan $a = 7$ ($r = 4$), orde $4$ membagi $2^2$, sehingga
+pada arsitektur \emph{compiled} hanya dua blok pertama ($j = 0, 1$) yang
+bersifat nontrivial sedangkan blok $j \ge 2$ bernilai identitas. Sebaliknya,
+pada \texttt{RSA-2} ($N = 21$), baik rangkaian \emph{compiled} ($a = 2, r = 6$)
+maupun \emph{honest} mengeksekusi seluruh $t = 10$ tahapan perkalian modular
+nontrivial dengan lebar register yang jauh lebih besar pada arsitektur
+\emph{honest} ($22$ qubit berbanding $13$ qubit).
+
 \subsection{\emph{Classical Post-processing}: \emph{Continued Fractions}}
-Hasil pengukuran $\tilde{y} \in \{0, \dots, 2^t - 1\}$ memberikan \emph{phase estimation}
-$\tilde{\theta} = \tilde{y}/2^t \approx s/r$. Dengan menggunakan algoritma
-\emph{continued fractions}, $\tilde{\theta}$ dihampiri oleh
-pecahan rasional $p'/q'$ dengan penyebut $q' \le N$. Nilai $q'$ diuji sebagai
-kandidat orde $r$; jika $r$ genap dan $a^{r/2} \not\equiv \pm 1 \pmod N$, faktor
-$p$ dan $q$ diperoleh melalui perhitungan FPB. Setelah $p$ dan $q$ ditemukan,
-$\varphi(N)$ dan kunci privat $d \equiv e^{-1} \pmod{\varphi(N)}$ dihitung
-secara klasik untuk mendekripsi \emph{ciphertext} $c$.
+Hasil pengukuran $\tilde{y} \in \{0, \dots, 2^t - 1\}$ menghasilkan estimasi
+fasa $\tilde{\theta} = \tilde{y}/2^t \approx s/r$. Algoritma \emph{continued
+fractions} mengekspansi $\tilde{\theta}$ menjadi pecahan konvergen $p'/q'$
+dengan penyebut $q' \le N$. Jika $q'$ genap dan menghasilkan faktor nontrivial
+$\gcd(a^{q'/2} \pm 1, N)$, algoritma berhenti; jika tidak, proses diulang
+dengan kandidat basis berikutnya hingga batas pengulangan maksimum tercapai.
 
 % ==================================================================
 \section{Implementasi Qiskit, Simulasi, dan Pembahasan}\label{sec:implementasi}
 % ==================================================================
 
-\subsection{Lingkungan Simulasi}
-Simulasi dijalankan menggunakan Python \texttt{3.12.3},
-\texttt{qiskit} \texttt{2.5.2}, dan \texttt{qiskit-aer}
-\texttt{0.17.2}. Setiap eksekusi menggunakan $2048$ \emph{shots}
-dengan \emph{seed} simulator dan transpiler tetap (\texttt{seed = 42}) agar
-hasil bersifat reproduksibel. Seluruh rangkaian ditranspilasi ke himpunan
-\emph{gate} dasar $\{\texttt{u}, \texttt{cx}\}$ dengan tingkat optimasi 2.
+\subsection{Arsitektur Perangkat Lunak Modular}
+Seluruh eksperimen diimplementasikan dalam ekosistem Python \texttt{3.12.3},
+\texttt{qiskit} \texttt{2.5.2}, dan \texttt{qiskit-aer} \texttt{0.17.2} dengan
+\texttt{SHOTS = 2048} dan \texttt{SEED = 42} untuk menjamin reproduksibilitas.
+Kode dipecah menjadi lima berkas modular tanpa duplikasi logika:
+\begin{enumerate}[label=\arabic*.]
+  \item \texttt{rsa\_samples.json}: Berkas dataset eksternal berisi 27 objek
+        sampel RSA (\texttt{label}, \texttt{N}, \texttt{p}, \texttt{q},
+        \texttt{e}, \texttt{m}) dari 4-bit hingga 20-bit.
+  \item \texttt{shor\_common.py}: Menyediakan pemuat dataset JSON, konstruksi
+        $\mathrm{QFT}^\dagger$, pembangun model \emph{noise} sistem kuantum
+        terbuka (\texttt{build\_open\_system\_noise}), fungsi kalibrasi peluang
+        kesalahan per langkah (\texttt{compute\_step\_flip\_prob}), analisis
+        pecahan berlanjut (\texttt{analyze\_counts}), dan mesin evolusi QPE
+        iteratif terpadu (\texttt{simulate\_batched\_qpe}).
+  \item \texttt{shor\_compiled.py}: Mengimplementasikan pencarian basis
+        terkompilasi (\texttt{find\_compiled\_bases}), konstruksi gerbang
+        \texttt{c\_amod15} serta \texttt{c\_amodN\_compiled}, ekstraksi metrik
+        gerbang transpiled, dan alur eksekusi \texttt{run\_compiled\_scenario}.
+  \item \texttt{shor\_honest.py}: Mengimplementasikan penjumlah Fourier Draper
+        (\texttt{cc\_phi\_add\_mod\_N}), pengganda modular terkendali
+        (\texttt{c\_amodN\_gate}), pembangun diagram rangkaian blok, ekstraksi
+        metrik gerbang transpiled, dan alur pengundian basis acak
+        \texttt{run\_honest\_scenario}.
+  \item \texttt{run\_all\_scenarios.py}: Skrip orkestrator utama yang
+        menjalankan keempat skenario pada seluruh 27 sampel, menyimpan diagram
+        rangkaian PDF per sampel, melakukan sapuan dekoherensi gabungan, dan
+        mengekspor seluruh metrik ke \texttt{results/shor\_4scenarios\_results.json}.
+\end{enumerate}
 
-Untuk memodelkan dinamika sistem kuantum terbuka, digunakan kombinasi kanal
-relaksasi termal ($T_1 = 100\,\mu\text{s}$, $T_2 = 80\,\mu\text{s}$, durasi
-\emph{gate} satu qubit $50\,\text{ns}$, durasi \emph{gate} \texttt{cx} $300\,\text{ns}$)
-serta \emph{depolarizing error} ($p_1 = 0{,}05\%$ dan $p_2 = 0{,}5\%$). Laju
-dekoherensi kemudian divariasikan melalui faktor skala
-$\gamma/\gamma_0 \in [0, 8]$ dengan menskalakan $T_1 \to T_1/(\gamma/\gamma_0)$,
-$T_2 \to T_2/(\gamma/\gamma_0)$, dan $p_k \to p_k(\gamma/\gamma_0)$.
+Potongan kode inti untuk konstruksi \emph{oracle} terkompilasi pada
+\texttt{shor\_compiled.py} disajikan pada Listing~\ref{lst:compiled}, sedangkan
+implementasi pengganda modular QFT Draper pada \texttt{shor\_honest.py}
+ditampilkan pada Listing~\ref{lst:honest}.
 
-\subsection{Parameter RSA yang Digunakan}
-Dua pasang kunci RSA \emph{toy-sized} disiapkan untuk diuji pemecahannya,
-sebagaimana dirangkum pada Tabel~\ref{tab:rsa}.
+\begin{lstlisting}[caption={Pencarian basis berorde kecil dan konstruksi \emph{compiled oracle} pada \texttt{shor\_compiled.py}.},label={lst:compiled}]
+def find_compiled_bases(p: int, q: int, min_r: int = 4, max_r: int = 16, limit: int = 2) -> list:
+    N = p * q
+    valid_bases = []
+    for a in range(2, N):
+        if math.gcd(a, N) != 1:
+            continue
+        cur, r = a % N, 1
+        while cur != 1 and r <= max_r:
+            cur = (cur * a) % N
+            r += 1
+        if cur == 1 and r >= min_r and r % 2 == 0:
+            x = pow(a, r // 2, N)
+            if x != 1 and x != N - 1:
+                valid_bases.append((a, r))
+                if len(valid_bases) >= limit:
+                    break
+    return valid_bases
 
-\begin{table}[h]
+def c_amodN_compiled(a: int, power: int, N: int, r: int):
+    n_work = max(1, math.ceil(math.log2(r)))
+    dim = 2**n_work
+    shift = power % r
+    M = np.zeros((dim, dim), dtype=complex)
+    for k in range(r):
+        M[(k + shift) % r, k] = 1.0
+    for k in range(r, dim):
+        M[k, k] = 1.0
+    gate = UnitaryGate(M, label=f"{a}^{power} mod {N}")
+    return gate.control(1)
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Konstruksi operator perkalian modular di tempat berbasis QFT Draper pada \texttt{shor\_honest.py}.},label={lst:honest}]
+def c_amodN_gate(a: int, power: int, N: int) -> QuantumCircuit:
+    n = max(1, N.bit_length())
+    a_pow = pow(a, power, N)
+    ctrl = QuantumRegister(1, "ctrl")
+    x_reg = QuantumRegister(n, "x")
+    b_reg = QuantumRegister(n + 1, "b")
+    anc = QuantumRegister(1, "anc")
+    qc = QuantumCircuit(ctrl, x_reg, b_reg, anc)
+
+    if a_pow == 1:
+        qc.name = f"I mod {N}"
+        return qc
+
+    a_inv = pow(a_pow, -1, N)
+    qc.compose(build_c_mult_mod_N(n, a_pow, N), inplace=True)
+    for i in range(n):
+        qc.cswap(ctrl[0], x_reg[i], b_reg[i])
+    qc.compose(build_c_mult_mod_N(n, a_inv, N).inverse(), inplace=True)
+    qc.name = f"{a}^{power} mod {N}"
+    return qc
+\end{lstlisting}
+
+\subsection{Metodologi Simulasi Hibrid dan Pemodelan \emph{Noise}}
+Seluruh rangkaian ditranspilasi ke himpunan gerbang dasar $\{\texttt{u}, \texttt{cx}\}$
+dengan \texttt{optimization\_level = 1} untuk mengekstrak jumlah gerbang
+fisik $N_u$, $N_{cx}$, dan kedalaman rangkaian. Parameter dasar sistem kuantum
+terbuka ditetapkan pada $T_1 = 100\,\mu\text{s}$, $T_2 = 80\,\mu\text{s}$,
+durasi gerbang 1-qubit $t_{1q} = 50\,\text{ns}$, durasi gerbang \texttt{cx}
+$t_{2q} = 300\,\text{ns}$, serta peluang kesalahan depolarisasi $p_1 = 0{,}05\%$
+dan $p_2 = 0{,}5\%$ pada skala nominal $\gamma/\gamma_0 = 1$.
+
+Karena simulasi vektor keadaan penuh untuk rangkaian \emph{honest} pada modulus
+20-bit ($4n + 2 = 82$ qubit statis atau $2n + 3 = 43$ qubit iteratif)
+membutuhkan memori lebih dari $140\,\text{TB}$, eksekusi QPE dibagi menjadi
+dua rezim komputasi yang konsisten secara matematis:
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Eksekusi Rangkaian Penuh pada \texttt{AerSimulator}:} Digunakan
+        langsung apabila total qubit berada dalam batas memori ($\le 13$ qubit
+        untuk \emph{Compiled} pada \texttt{RSA-1} dan \texttt{RSA-2}; $\le 18$
+        qubit untuk \emph{Honest Ideal} pada \texttt{RSA-1}).
+  \item \textbf{Evolusi \emph{Statevector} Iteratif Terkompresi (\texttt{simulate\_batched\_qpe}):}
+        Untuk ukuran register yang lebih besar, evolusi dijalankan pada
+        subruang siklik berdimensi $r \le 16$ (\emph{Compiled}) atau ruang
+        permutasi modular penuh berdimensi $N$ (\emph{Honest}) tanpa
+        mengalokasikan register \emph{carry} yang telah di-\emph{uncompute}.
+        Pengaruh \emph{noise} pada setiap tahapan QPE dimodelkan melalui
+        kanal depolarisasi efektif yang dikalibrasi langsung oleh jumlah gerbang
+        transpiled per langkah ($u_{\text{step}}, cx_{\text{step}}$):
+        \begin{equation}
+          p_{\text{flip}} = \frac{1}{2}\left(1 - (1 - p_1)^{u_{\text{step}}}
+          (1 - p_2)^{cx_{\text{step}}} e^{-t_{\text{step}}/T_2}\right),
+          \qquad t_{\text{step}} = 50\,u_{\text{step}} + 300\,cx_{\text{step}}\;\text{(ns)}.
+        \end{equation}
+\end{enumerate}
+Model ini mempertahankan pertumbuhan kesalahan eksponensial terhadap jumlah
+gerbang \texttt{cx} hasil transpilasi tanpa menggunakan informasi apa pun
+mengenai faktor prima $p, q$ maupun orde $r$ pada cabang \emph{honest}.
+
+\subsection{Dataset Uji 27 Sampel RSA (\texttt{rsa\_samples.json})}
+Dataset pengujian mencakup 27 kasus semibilangan prima $N = pq$ yang meningkat
+secara bertahap dari 4-bit hingga 20-bit, dimulai dari \texttt{RSA-1} ($N=15 = 3\times 5$),
+\texttt{RSA-2} ($N=21 = 3\times 7$), \texttt{RSA-8} ($N=143 = 11\times 13$, 8-bit),
+\texttt{RSA-15} ($N=1517 = 37\times 41$, 11-bit), hingga \texttt{RSA-27}
+($N=1{,}022{,}117 = 1009\times 1013$, 20-bit).
+
+\subsection{Hasil Simulasi Empat Skenario}
+Tabel~\ref{tab:hasil} merangkum perbandingan kuantitatif pada 15 sampel pertama
+(\texttt{RSA-1} hingga \texttt{RSA-15}, meliputi 4-bit hingga 11-bit) untuk
+keempat skenario eksperimen, meliputi peluang keberhasilan \emph{loop} total
+(termasuk temuan klasik $\gcd(a,N) > 1$) serta waktu eksekusi.
+
+\begin{table}[htbp]
   \centering
-  \caption{Parameter dua kasus RSA \emph{toy-sized} yang disimulasikan.}
-  \label{tab:rsa}
-  \begin{tabular}{lcc}
-    \toprule
-    Besaran & Kasus RSA-1 ($N=15$) & Kasus RSA-2 ($N=21$) \\
-    \midrule
-    $p, q$            & $3, 5$ & $3, 7$ \\
-    $N$               & $15$   & $21$   \\
-    $\varphi(N)$      & $8$    & $12$   \\
-    $e, d$            & $3, 3$ & $5, 5$ \\
-    Pesan $m$         & $8$    & $10$   \\
-    Ciphertext $c$    & $2$    & $19$   \\
-    Basis uji $a$     & $7, 4, 14$ & $2, 8, 4$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\subsection{Implementasi Rangkaian}
-Konstruksi \emph{oracle} \emph{compiled}, pembangunan rangkaian QPE, serta model
-\emph{noise} sistem kuantum terbuka diimplementasikan dalam skrip
-\texttt{shor\_sim.py}. Potongan kode inti untuk konstruksi rangkaian
-dan model \emph{noise} ditampilkan pada Listing~\ref{lst:shor}.
-
-\lstinputlisting[firstline=77,lastline=122,caption={Implementasi pembangunan rangkaian Shor dan model \emph{noise} relaksasi termal serta depolarisasi di Qiskit.},label={lst:shor}]{../src/shor_sim.py}
-
-\subsection{Hasil Simulasi}
-Ringkasan kedalaman rangkaian setelah transpilasi, jumlah \emph{gate} \texttt{cx},
-peluang keberhasilan faktorisasi, serta entropi Shannon distribusi keluaran
-untuk seluruh kombinasi modulus dan basis disajikan pada Tabel~\ref{tab:hasil}.
-
-\begin{table}[h]
-  \centering
-  \caption{Perbandingan hasil simulasi ideal dan \emph{noisy} ($\gamma/\gamma_0 = 1$) pada berbagai basis.}
+  \small
+  \caption{Ringkasan hasil simulasi empat skenario pada sampel \texttt{RSA-1} hingga \texttt{RSA-15} ($2048$ \emph{shots}, $\gamma/\gamma_0 = 1$ untuk skenario \emph{Noisy}). Tanda $^*$ pada kolom \emph{Honest} menandakan pengundian basis acak yang menemukan $\gcd(a,N) > 1$ secara klasik.}
   \label{tab:hasil}
-  \begin{tabular}{ccccccccc}
+  \begin{tabular}{lcccccccccc}
     \toprule
-    $N$ & $a$ & Orde $r$ & Kedalaman & \texttt{cx} & \multicolumn{2}{c}{Sukses (\%)} & \multicolumn{2}{c}{Entropi $H$ (bit)} \\
-    \cmidrule(lr){6-7} \cmidrule(lr){8-9}
-    & & & & & Ideal & \emph{Noisy} & Ideal & \emph{Noisy} \\
+    Sampel & $N$ & Bit & \multicolumn{2}{c}{\emph{Compiled Ideal}} & \multicolumn{2}{c}{\emph{Compiled Noisy}} & \multicolumn{2}{c}{\emph{Honest Ideal}} & \multicolumn{2}{c}{\emph{Honest Noisy}} \\
+    \cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9} \cmidrule(lr){10-11}
+    & & & Sukses & Waktu (s) & Sukses & Waktu (s) & Sukses & Waktu (s) & Sukses & Waktu (s) \\
     \midrule
-    15 & 7  & 4 & \texttt{<D1>} & \texttt{<CX1>} & \texttt{<SI1>} & \texttt{<SD1>} & \texttt{<HI1>} & \texttt{<HD1>} \\
-    15 & 4  & 2 & \texttt{<D2>} & \texttt{<CX2>} & \texttt{<SI2>} & \texttt{<SD2>} & \texttt{<HI2>} & \texttt{<HD2>} \\
-    15 & 14 & 2 & \texttt{<D3>} & \texttt{<CX3>} & \texttt{<SI3>} & \texttt{<SD3>} & \texttt{<HI3>} & \texttt{<HD3>} \\
-    \midrule
-    21 & 2  & 6 & \texttt{<D4>} & \texttt{<CX4>} & \texttt{<SI4>} & \texttt{<SD4>} & \texttt{<HI4>} & \texttt{<HD4>} \\
-    21 & 8  & 2 & \texttt{<D5>} & \texttt{<CX5>} & \texttt{<SI5>} & \texttt{<SD5>} & \texttt{<HI5>} & \texttt{<HD5>} \\
-    21 & 4  & 3 & \texttt{<D6>} & \texttt{<CX6>} & \texttt{<SI6>} & \texttt{<SD6>} & \texttt{<HI6>} & \texttt{<HD6>} \\
+    \texttt{RSA-1}  & 15   & 4  & $50{,}0\%$ & $0{,}0543$ & $35{,}1\%$ & $2{,}5486$ & $100{,}0\%^*$ & $0{,}0000$ & $8{,}0\%$   & $0{,}0425$ \\
+    \texttt{RSA-2}  & 21   & 5  & $32{,}5\%$ & $0{,}0602$ & $8{,}9\%$  & $9{,}1183$ & $31{,}6\%$    & $0{,}0640$ & $4{,}5\%$   & $0{,}0639$ \\
+    \texttt{RSA-3}  & 33   & 6  & $40{,}0\%$ & $0{,}0455$ & $3{,}2\%$  & $0{,}0491$ & $40{,}0\%$    & $0{,}0945$ & $100{,}0\%^*$ & $0{,}0000$ \\
+    \texttt{RSA-4}  & 35   & 6  & $33{,}4\%$ & $0{,}0474$ & $1{,}4\%$  & $0{,}0516$ & $33{,}2\%$    & $0{,}0988$ & $100{,}0\%^*$ & $0{,}0000$ \\
+    \texttt{RSA-5}  & 55   & 6  & $38{,}3\%$ & $0{,}0478$ & $4{,}2\%$  & $0{,}0515$ & $38{,}5\%$    & $0{,}1213$ & $100{,}0\%^*$ & $0{,}1183$ \\
+    \texttt{RSA-6}  & 77   & 7  & $38{,}3\%$ & $0{,}0488$ & $3{,}3\%$  & $0{,}0530$ & $26{,}1\%$    & $0{,}7214$ & $0{,}3\%$   & $0{,}3705$ \\
+    \texttt{RSA-7}  & 91   & 7  & $31{,}7\%$ & $0{,}0503$ & $2{,}1\%$  & $0{,}0552$ & $31{,}7\%$    & $0{,}2028$ & $2{,}0\%$   & $0{,}2089$ \\
+    \texttt{RSA-8}  & 143  & 8  & $51{,}2\%$ & $0{,}0119$ & $21{,}4\%$ & $0{,}0134$ & $51{,}2\%$    & $0{,}3217$ & $0{,}3\%$   & $0{,}3342$ \\
+    \texttt{RSA-9}  & 221  & 8  & $33{,}9\%$ & $0{,}0524$ & $2{,}4\%$  & $0{,}0564$ & $32{,}6\%$    & $0{,}4026$ & $2{,}0\%$   & $0{,}8104$ \\
+    \texttt{RSA-10} & 323  & 9  & $49{,}6\%$ & $0{,}0522$ & $1{,}8\%$  & $0{,}0576$ & $32{,}6\%$    & $0{,}6650$ & $1{,}2\%$   & $0{,}6215$ \\
+    \texttt{RSA-11} & 437  & 9  & $35{,}1\%$ & $0{,}0216$ & $6{,}2\%$  & $0{,}0260$ & $100{,}0\%^*$ & $0{,}7718$ & $0{,}1\%$   & $1{,}5949$ \\
+    \texttt{RSA-12} & 667  & 10 & $42{,}6\%$ & $0{,}0550$ & $2{,}0\%$  & $0{,}0601$ & $36{,}8\%$    & $1{,}3091$ & $0{,}4\%$   & $1{,}4168$ \\
+    \texttt{RSA-13} & 899  & 10 & $43{,}4\%$ & $0{,}0551$ & $2{,}1\%$  & $0{,}0614$ & $39{,}5\%$    & $1{,}6789$ & $0{,}2\%$   & $1{,}5955$ \\
+    \texttt{RSA-14} & 1147 & 11 & $33{,}9\%$ & $0{,}0544$ & $1{,}9\%$  & $0{,}0609$ & $26{,}6\%$    & $2{,}3873$ & $0{,}2\%$   & $5{,}0845$ \\
+    \texttt{RSA-15} & 1517 & 11 & $50{,}6\%$ & $0{,}0219$ & $4{,}5\%$  & $0{,}0316$ & $25{,}3\%$    & $3{,}1166$ & $0{,}1\%$   & $3{,}0936$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Perbandingan distribusi \emph{phase estimation} pada kondisi ideal dan \emph{noisy} untuk
-kasus utama ($N=15, a=7$ dan $N=21, a=2$) diperlihatkan pada
-Gambar~\ref{fig:hist}, sedangkan profil degradasi kinerja terhadap peningkatan
-laju dekoherensi ditampilkan pada Gambar~\ref{fig:dekoherensi}.
+Perbandingan teragregasi di seluruh 27 sampel untuk distribusi spektral fase
+QPE, peluang keberhasilan kuantum per sampel, penskalaan waktu eksekusi dan
+gerbang \texttt{cx}, serta kurva sapuan dekoherensi dari batas ideal
+($\gamma/\gamma_0 = 0$) hingga rezim berderau tinggi ($\gamma/\gamma_0 = 4$)
+diperlihatkan pada Gambar~\ref{fig:combined_dist}, Gambar~\ref{fig:combined_time},
+dan Gambar~\ref{fig:combined_sweep}.
 
-\begin{figure}[h]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{../figures/histogram_perbandingan.pdf}
-  \caption{Distribusi \emph{phase estimation} $\tilde{\theta}$ pada kondisi ideal dibandingkan dengan simulasi \emph{noisy} ($\gamma/\gamma_0 = 1$) untuk $N = 15, a = 7$ (kiri) dan $N = 21, a = 2$ (kanan).}
-  \label{fig:hist}
+  \includegraphics[width=\textwidth]{../figures/combined_4way_distribusi_sukses.pdf}
+  \caption{Perbandingan empat skenario pada 27 sampel RSA: (kiri) distribusi estimasi fase QPE teragregasi $\tilde{\theta} = \tilde{y}/2^t$; (kanan) peluang keberhasilan \emph{shot} kuantum QPE per sampel.}
+  \label{fig:combined_dist}
 \end{figure}
 
-\begin{figure}[h]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{../figures/dekoherensi_sweep.pdf}
-  \caption{Pengaruh peningkatan laju dekoherensi ($\gamma/\gamma_0$) terhadap peluang keberhasilan faktorisasi (kiri) dan entropi Shannon distribusi keluaran (kanan).}
-  \label{fig:dekoherensi}
+  \includegraphics[width=\textwidth]{../figures/combined_4way_waktu_kompleksitas.pdf}
+  \caption{Perbandingan kompleksitas komputasi: (kiri) waktu eksekusi \emph{loop} per sampel pada skala logaritmik; (kanan) penskalaan waktu simulasi QPE dan jumlah gerbang \texttt{cx} terhadap panjang bit modulus $n$.}
+  \label{fig:combined_time}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/combined_4way_dekoherensi_sweep.pdf}
+  \caption{Sapuan laju dekoherensi ($\gamma/\gamma_0 \in [0, 4]$) yang menghubungkan batas ideal ($\gamma/\gamma_0 = 0$) dengan rezim sistem kuantum terbuka: (kiri) degradasi peluang keberhasilan rata-rata QPE; (kanan) saturasi entropi Shannon ternormalisasi $H/t$ menuju batas campuran maksimal.}
+  \label{fig:combined_sweep}
 \end{figure}
 
 \subsection{Pembahasan}
-Pada kondisi ideal, Gambar~\ref{fig:hist} memperlihatkan puncak interferensi
-konstruktif yang tajam di $\tilde{\theta} \in \{0, \frac{1}{4}, \frac{1}{2}, \frac{3}{4}\}$
-untuk $N=15, a=7$ ($r=4$) dan di $\tilde{\theta} \approx s/6$ ($s = 0,\dots,5$)
-untuk $N=21, a=2$ ($r=6$). Pada $N=15$, karena $r=4$ membagi $2^8$, \emph{phase estimation} bersifat eksak sehingga entropi ideal mendekati $\log_2 4 = 2{,}00$ bit.
-Sebaliknya, pada $N=21, a=2$, nilai $s/6$ bukan pecahan biner eksak sehingga
-muncul \emph{spectral broadening} kecil di sekitar setiap puncak, menghasilkan entropi
-ideal sedikit di atas $\log_2 6 \approx 2{,}58$ bit, namun algoritma \emph{continued fraction} tetap berhasil mengekstrak $r=6$ dan memulihkan kunci privat $d=5$
-untuk mendekripsi $c=19 \to m=10$.
 
-Tabel~\ref{tab:hasil} juga memperlihatkan dua sumber kegagalan algoritmik yang
-bersifat intrinsik meskipun tanpa \emph{noise}:
+\subsubsection{Kesesuaian Peluang Keberhasilan Ideal dengan Teori Bilangan}
+Pada Gambar~\ref{fig:combined_dist} (kanan) dan Tabel~\ref{tab:hasil}, peluang
+keberhasilan QPE pada skenario \emph{Compiled Ideal} dan \emph{Honest Ideal}
+tidak bernilai $100\%$, melainkan berada secara konsisten pada pita
+$31\%\text{--}51\%$ di seluruh panjang bit $n$. Fenomena ini sesuai dengan
+teori rekonstruksi orde melalui \emph{continued fractions}: pengukuran QPE
+menghasilkan puncak $s/r$ ($s = 0, \dots, r-1$) dengan peluang seragam $1/r$,
+tetapi penyebut $r$ hanya pulih utuh ketika $\gcd(s, r) = 1$, sehingga batas
+peluang teoretis ditentukan oleh rasio fungsi totient Euler $\varphi(r)/r$:
 \begin{itemize}
-  \item \textbf{Faktor trivial ($N=15, a=14$):} Orde $r=2$ bernilai genap,
-        tetapi $14^{1} \equiv -1 \pmod{15}$ sehingga FPB hanya menghasilkan
-        faktor trivial $1$ dan $15$ (keberhasilan $0\%$).
-  \item \textbf{Orde ganjil ($N=21, a=4$):} Orde $r=3$ bernilai ganjil
-        sehingga $a^{r/2}$ tidak terdefinisi sebagai bilangan bulat
-        (keberhasilan $0\%$).
+  \item Ketika $r = 4$ (seperti pada \texttt{RSA-1}, \texttt{RSA-8}, dan
+        \texttt{RSA-15}), hanya $s \in \{1, 3\}$ yang menghasilkan faktor
+        nontrivial ($s = 0 \to r' = 1$ dan $s = 2 \to r' = 2$ dengan
+        $a^1 \equiv -1 \pmod N$ gagal), sehingga peluang teoretis tepat
+        $2/4 = 50{,}0\%$, selaras dengan hasil simulasi $50{,}0\%$, $51{,}2\%$,
+        dan $50{,}6\%$.
+  \item Ketika $r = 6$ (\texttt{RSA-2}), $r = 10$ (\texttt{RSA-3}), atau
+        $r = 12$ (\texttt{RSA-4}), rasio $\varphi(r)/r$ masing-masing bernilai
+        $33{,}3\%$, $40{,}0\%$, dan $33{,}3\%$, yang berimpit dengan hasil
+        simulasi $32{,}5\%$, $40{,}0\%$, dan $33{,}4\%$.
+\end{itemize}
+Invariansi peluang keberhasilan QPE terhadap pertambahan bit $N$ membuktikan
+bahwa pada komputer kuantum bebas derau, algoritma Shor hanya memerlukan $O(1)$
+pengulangan untuk memfaktorkan modulus berukuran sembarang.
+
+\subsubsection{Peran Jalur Klasik $\gcd(a, N) > 1$ pada Skenario \emph{Honest}}
+Pada Tabel~\ref{tab:hasil}, beberapa entri skenario \emph{Honest} mencatat
+keberhasilan $100{,}0\%$ dalam waktu $0{,}0000\,\text{s}$ (misalnya
+\texttt{RSA-1} pada \emph{Honest Ideal} serta \texttt{RSA-3} dan \texttt{RSA-4}
+pada \emph{Honest Noisy}). Hal ini terjadi karena untuk modulus kecil $N = pq$,
+peluang memilih bilangan acak $a \in \{2, \dots, N-1\}$ yang merupakan kelipatan
+$p$ atau $q$ cukup besar, yakni $(p + q - 2)/(N - 2)$ ($46{,}2\%$ untuk
+$N = 15$ dan $38{,}7\%$ untuk $N = 33$). Pada kasus tersebut, algoritma Euclid
+klasik langsung menemukan faktor tanpa mengeksekusi sirkuit QPE. Pada kasus
+lain seperti \texttt{RSA-11} (\emph{Honest Ideal}, $0{,}7718\,\text{s}$),
+percobaan pertama mengundi basis berorde ganjil sehingga gagal setelah QPE,
+lalu percobaan kedua mengundi basis non-koprima yang langsung terpecahkan
+secara klasik. Oleh karena itu, pemisahan metrik \texttt{suc\_qpe} pada
+Gambar~\ref{fig:combined_dist} sangat krusial untuk mengisolasi kinerja
+kuantum murni dari keberuntungan klasik.
+
+\subsubsection{Jurang Skalabilitas \emph{Compiled Noisy} vs.\ \emph{Honest Noisy}}
+Perbandingan paling kontras terlihat pada ketahanan terhadap dekoherensi
+(Gambar~\ref{fig:combined_dist} dan Gambar~\ref{fig:combined_sweep}):
+\begin{itemize}
+  \item \textbf{Keruntuhan Eksponensial \emph{Honest Noisy}:} Karena jumlah
+        gerbang \texttt{cx} pada pengganda modular QFT Draper tumbuh sebagai
+        $O(n^3)$ (Gambar~\ref{fig:combined_time}, kanan), probabilitas
+        kelolosan tanpa kesalahan meluruh secara eksponensial terhadap $n^3$.
+        Akibatnya, peluang keberhasilan QPE pada \emph{Honest Noisy} merosot
+        dari $8{,}0\%$ (4-bit) menjadi $2{,}0\%$ (7--8 bit), $0{,}1\%$ (11-bit),
+        dan mencapai $0\%$ pada modulus yang lebih besar seiring naiknya entropi
+        ternormalisasi $H/t \to 1$ (Gambar~\ref{fig:combined_sweep}, kanan).
+  \item \textbf{Ketahanan Semu \emph{Compiled Noisy}:} Rangkaian
+        \emph{compiled} mempertahankan peluang keberhasilan pada kisaran
+        $1{,}4\%\text{--}35{,}1\%$ hingga 11-bit (dan lebih tinggi pada kasus
+        $r = 4$ seperti \texttt{RSA-8} sebesar $21{,}4\%$ yang hanya memakai
+        $n_{\text{work}} = 2$ qubit). Namun, ketahanan ini semata-mata berasal
+        dari penyederhanaan struktur grup siklik yang membutuhkan pengetahuan
+        awal mengenai $r$, bukan keunggulan perangkat keras kuantum.
 \end{itemize}
 
-Dari sudut pandang sistem kuantum terbuka (Gambar~\ref{fig:dekoherensi}),
-interaksi qubit dengan lingkungan melalui relaksasi energi ($T_1$), \emph{dephasing} ($T_2$), dan \emph{depolarizing error} merusak interferensi kuantum
-pada $\mathrm{QFT}^\dagger$. Akibatnya, amplitudo puncak QPE merosot dan
-distribusi keluaran bergeser menuju distribusi seragam (\emph{maximally mixed state} dengan entropi mendekati $H = 8$ bit). Penurunan peluang keberhasilan
-terjadi jauh lebih curam pada $N=21$ dibandingkan $N=15$ karena rangkaian
-$N=21$ memiliki kedalaman dan jumlah \emph{gate} \texttt{cx} yang jauh lebih besar,
-sehingga akumulasi kesalahan per \emph{gate} dua qubit dan waktu paparan terhadap
-dekoherensi meningkat secara eksponensial terhadap kedalaman rangkaian.
+\subsubsection{Penskalaan Waktu Komputasi Simulasi}
+Pada Gambar~\ref{fig:combined_time} (kiri), waktu eksekusi \emph{Compiled Ideal}
+hampir konstan ($\approx 0{,}01\text{--}0{,}06\,\text{s}$) di seluruh ukuran
+bit karena evolusi vektor keadaan dibatasi pada subruang siklik berdimensi
+$r \le 16$. Lonjakan waktu pada \texttt{RSA-1} ($2{,}55\,\text{s}$) dan
+\texttt{RSA-2} ($9{,}12\,\text{s}$) di skenario \emph{Compiled Noisy}
+disebabkan eksekusi lintasan Kraus penuh gerbang demi gerbang pada
+\texttt{AerSimulator} selama percobaan ulang sebelum beralih ke simulator
+subruang terkompresi untuk $t + n_{\text{work}} > 13$. Sementara itu, waktu
+eksekusi \emph{Honest Ideal} tumbuh sebanding dengan $O(t \cdot N) = O(n 2^n)$
+seiring membesarnya dimensi ruang permutasi $N$.
 
-\subsection{Studi Kasus: Klaim Pemecahan RSA-2048 dengan 372 Qubit}
+\subsection{Studi Kasus: Analisis Kritis Klaim Pemecahan RSA-2048 dengan 372 Qubit}
 \label{sec:studi_kasus}
-Hasil simulasi di atas memperlihatkan bahwa algoritma Shor bertumpu pada
-interferensi yang rapuh terhadap \emph{noise}, sehingga kebutuhan \emph{error correction}-nya
-sangat besar. Keterbatasan inilah yang mendorong pencarian algoritma
-faktorisasi dengan sumber daya lebih kecil. Salah satu yang paling banyak
-mendapat perhatian adalah usulan Yan dkk.\ \cite{yan2022}.
+Tingginya kerentanan perangkat keras kuantum berderau yang ditunjukkan oleh
+keruntuhan skenario \emph{Honest Noisy} pada Gambar~\ref{fig:combined_sweep}
+mendorong munculnya berbagai usulan algoritma hibrid dengan klaim kebutuhan
+qubit jauh lebih kecil, salah satunya usulan Yan dkk.\ \cite{yan2022}.
 
-\paragraph{Mekanisme.}
-Algoritma tersebut dibangun di atas metode faktorisasi berbasis lattice
-Schnorr \cite{schnorr2021}. Pengumpulan relasi \emph{smooth}, yaitu langkah
-termahal dalam algoritma faktorisasi klasik modern, direduksi menjadi
-sejumlah instans \emph{Closest Vector Problem} (CVP) pada lattice yang
-dibangun dari logaritma bilangan-bilangan prima kecil dan $\ln N$. Solusi
-aproksimasi CVP diperoleh secara klasik dengan reduksi LLL dan algoritma
-Babai, lalu disempurnakan dengan mencari vektor yang lebih dekat di antara
-$2^n$ titik sudut hiperkubus di sekitarnya. Pencarian ini dirumuskan sebagai
-Hamiltonian Ising \emph{all-to-all} berdimensi $n$ yang \emph{ground state}-nya dicari
-dengan QAOA \cite{farhi2014}. Jumlah qubit sama dengan dimensi lattice $n$.
+\paragraph{Faktorisasi melalui Bilangan \emph{Smooth} dan Lattice Schnorr.}
+Sebagian besar algoritma faktorisasi klasik modern (seperti \emph{quadratic
+sieve} dan GNFS) bekerja dengan mengumpulkan banyak kongruensi bilangan
+$B$-\emph{smooth} terhadap basis faktor prima $\{p_1, \dots, p_n\}$, lalu
+menyelesaikan sistem persamaan linear modulo $2$ untuk membentuk
+$x^2 \equiv y^2 \pmod N$ sehingga $\gcd(x - y, N)$ menghasilkan faktor
+nontrivial. Schnorr \cite{schnorr1991, schnorr2021} mereduksi langkah
+pengumpulan pasangan \emph{smooth-relation} (\emph{sr-pair}) $(u, v)$---di
+mana $u$, $v$, dan $|u - vN|$ seluruhnya $p_n$-\emph{smooth}---menjadi
+penyelesaian \emph{Closest Vector Problem} (CVP) pada lattice berdimensi $n$
+di $\mathbb{R}^{n+1}$ dengan matriks basis $B_{n,c}$ dan vektor target
+$\mathbf{t}$:
+\begin{equation}
+  B_{n,c} =
+  \begin{pmatrix}
+    f(1) & 0 & \cdots & 0 \\
+    0 & f(2) & \cdots & 0 \\
+    \vdots & & \ddots & \vdots \\
+    0 & 0 & \cdots & f(n) \\
+    \lceil 10^c \ln p_1 \rfloor & \lceil 10^c \ln p_2 \rfloor & \cdots &
+    \lceil 10^c \ln p_n \rfloor
+  \end{pmatrix},
+  \qquad
+  \mathbf{t} =
+  \begin{pmatrix} 0 \\ \vdots \\ 0 \\ \lceil 10^c \ln N \rfloor
+  \end{pmatrix},
+\end{equation}
+dengan $c$ parameter presisi dan $f(j)$ bobot diagonal permutasi. Setiap titik
+lattice $\mathbf{b} = \sum_{j=1}^n e_j \mathbf{b}_j$ ($e_j \in \mathbb{Z}$)
+berkorespondensi dengan $u = \prod_{e_j > 0} p_j^{e_j}$ dan
+$v = \prod_{e_j < 0} p_j^{-e_j}$, sehingga kedekatan $\mathbf{b}$ ke
+$\mathbf{t}$ membuat $\ln(u/v) \approx \ln N$ dan memperkecil $|u - vN|$.
 
-\paragraph{Klaim.}
-Dengan mengasumsikan bahwa dimensi lattice $n = O(m/\log m)$, dengan
-$m = \log_2 N$, sudah cukup, Yan dkk.\ menyatakan bahwa jumlah qubit berskala
-sublinear terhadap jumlah bit $N$. Mereka memfaktorkan bilangan hingga 48 bit
-dengan 10 qubit superkonduktor dan memperkirakan bahwa rangkaian dengan 372
-qubit fisik dan kedalaman ribuan cukup untuk menantang RSA-2048.
+\paragraph{Aproksimasi Babai, Pemetaan Ising, dan Arsitektur QAOA.}
+Dalam skema Yan dkk.\ \cite{yan2022}, basis $B_{n,c}$ terlebih dahulu
+direduksi secara klasik menggunakan algoritma LLL \cite{lll1982} menjadi
+$D = [\mathbf{d}_1, \dots, \mathbf{d}_n]$, lalu dihitung vektor aproksimasi
+CVP $\mathbf{b}_{\text{op}} = \sum_{j=1}^n \lceil \mu_j \rfloor \mathbf{d}_j$
+melalui algoritma \emph{nearest plane} Babai \cite{babai1986}. Untuk mencari
+vektor yang lebih dekat di antara $2^n$ titik sudut hiperkubus di sekitar
+$\mathbf{b}_{\text{op}}$ dengan variabel biner $x_j \in \{0, 1\}$ dan tanda
+pembulatan $k_j = \pm 1$,
+\begin{equation}
+  \mathbf{b}(\mathbf{x}) = \mathbf{b}_{\text{op}} + \sum_{j=1}^n x_j k_j \mathbf{d}_j,
+  \qquad
+  F(\mathbf{x}) = \norm{\mathbf{t} - \mathbf{b}(\mathbf{x})}^2,
+\end{equation}
+substitusi $x_j = (1 - Z_j)/2$ memetakan fungsi biaya kuadratik tersebut ke
+Hamiltonian Ising berkonektivitas semua-ke-semua (\emph{all-to-all}) pada $n$
+qubit:
+\begin{equation}
+  H_C = \sum_{i<j} J_{ij}\, Z_i Z_j + \sum_{i} h_i\, Z_i + \text{konstanta},
+\end{equation}
+dengan kopling $J_{ij}$ dan medan lokal $h_i$ ditentukan oleh hasil kali
+dalam $\mathbf{d}_i \cdot \mathbf{d}_j$ serta $\mathbf{d}_i \cdot
+(\mathbf{t} - \mathbf{b}_{\text{op}})$. Keadaan variasional QAOA \cite{farhi2014}
+berkedalaman $p$,
+\begin{equation}
+  \ket{\boldsymbol{\gamma}, \boldsymbol{\beta}} =
+  \prod_{k=1}^{p} e^{-i\beta_k H_M}\, e^{-i\gamma_k H_C}\, \ket{+}^{\otimes n},
+  \qquad H_M = \sum_{i=1}^n X_i,
+\end{equation}
+memerlukan $n(n-1)/2$ gerbang dua-qubit $R_{ZZ}(2\gamma_k J_{ij})$ pada setiap
+lapisan biaya sebelum transpilasi. Dengan mengasumsikan dimensi lattice
+sublinear $n = O(m/\log m)$ untuk $m = \log_2 N$, Yan dkk.\ mengklaim bahwa
+372 qubit fisik dengan kedalaman ribuan sudah memadai untuk RSA-2048
+\cite{yan2022}.
 
-\paragraph{Bantahan.}
-Khattar dan Yosri membuat implementasi sumber terbuka dan menunjukkan bahwa
-dengan dimensi lattice sublinear yang diklaim, metode ini hanya berhasil
-memfaktorkan bilangan hingga sekitar 70 bit; bahkan dengan \emph{optimizer}
-``sempurna'' yang memeriksa seluruh $2^n$ kandidat, metode ini gagal pada
-bilangan bergaya RSA di atas sekitar 80 bit, dan QAOA bekerja lebih buruk
-\cite{khattar2023}. Kegagalannya terletak pada bagian klasik algoritma
-Schnorr, bukan semata pada kualitas \emph{optimizer} kuantum. Grebnev dkk.\ juga
-menunjukkan bahwa usulan tersebut tidak memuat analisis kompleksitas bagian
-klasiknya \cite{grebnev2023}, dan reproduksi lain menemukan bahwa heuristik
-optimasi klasik sederhana bekerja lebih baik daripada QAOA pada masalah yang
-sama \cite{tesoro2023}. Aaronson menyebut gagasan bahwa percepatan algoritma
-Shor dapat ``menular'' ke heuristik optimasi kuantum sebagai \emph{cargo cult
-quantum factoring} \cite{aaronson2023}.
+\paragraph{Bantahan Eksperimental dan Teoretis dalam Literatur.}
+Sejumlah kelompok peneliti independen membuktikan bahwa klaim skalabilitas
+tersebut tidak bertahan:
+\begin{itemize}
+  \item \textbf{Kegagalan Bagian Klasik di Atas 70--80 Bit:} Khattar dan Yosri
+        \cite{khattar2023} menunjukkan bahwa dengan dimensi lattice sublinear
+        $n = O(m/\log m)$, algoritma Schnorr hibrid gagal memfaktorkan bilangan
+        RSA di atas sekitar 70--80 bit bahkan apabila QAOA digantikan oleh
+        pencarian \emph{brute-force} yang eksak atas seluruh $2^n$ kandidat.
+        Artinya, kegagalan bersumber dari ketidakmampuan lattice berdimensi
+        terlalu kecil menghasilkan relasi \emph{smooth} yang cukup pada
+        algoritma klasik Schnorr, bukan semata-mata kualitas pengoptimal kuantum.
+  \item \textbf{Ketiadaan Analisis Kompleksitas dan Kinerja Heuristik Klasik:}
+        Grebnev dkk.\ \cite{grebnev2023} menyoroti ketiadaan analisis
+        kompleksitas sistematis bagian klasik pada usulan Yan dkk., sementara
+        Aboumrad dkk.\ \cite{aboumrad2023} mengonfirmasi bahwa faktorisasi
+        berbasis lattice Schnorr tidak berskala ke bilangan besar dan
+        heuristik optimasi klasik sederhana mengungguli QAOA pada instans yang
+        sama.
+  \item \textbf{Kritik Konseptual dan Kerentanan Dekoherensi NISQ:} Aaronson
+        \cite{aaronson2023} menyebut anggapan bahwa percepatan eksponensial
+        algoritma Shor dapat berpindah ke heuristik variasional tanpa struktur
+        periodik sebagai \emph{cargo cult quantum factoring}. Lebih jauh lagi,
+        berdasarkan temuan dekoherensi pada Gambar~\ref{fig:combined_sweep},
+        rangkaian QAOA \emph{all-to-all} dengan $372 \times 371 / 2 = 69{.}006$
+        interaksi $R_{ZZ}$ per lapisan (ditambah gerbang \texttt{SWAP} akibat
+        keterbatasan topologi perangkat keras) dan kedalaman ribuan akan
+        mengalami kejenuhan entropi total tanpa koreksi galat kuantum.
+\end{itemize}
 
-\paragraph{Perbandingan dengan algoritma Shor.}
 \begin{table}[h]
   \centering
-  \caption{Perbandingan algoritma Shor dan algoritma Schnorr--QAOA.}
+  \caption{Perbandingan algoritma Shor dan algoritma hibrid Schnorr--QAOA.}
   \label{tab:shor_vs_sqif}
-  \begin{tabular}{p{0.28\textwidth}p{0.3\textwidth}p{0.3\textwidth}}
+  \begin{tabular}{p{0.27\textwidth}p{0.32\textwidth}p{0.31\textwidth}}
     \toprule
-    Aspek & Shor & Schnorr--QAOA \\
+    Aspek & Algoritma Shor & Schnorr--QAOA \\
     \midrule
     Jenis algoritma & Eksak (\emph{order finding} via QPE) & Heuristik variasional \\
     Jaminan percepatan & Terbukti eksponensial & Tidak ada \\
-    Skala jumlah qubit & Linear terhadap $\log_2 N$ & Diklaim sublinear \\
-    Bukti skalabilitas & Teoretis & Gagal di atas $\sim$70--80 bit \cite{khattar2023} \\
-    Konektivitas rangkaian & Terstruktur & \emph{All-to-all} ($n(n-1)/2$ \emph{gate} $R_{ZZ}$ per lapisan) \\
+    Skala jumlah qubit & Linear terhadap $\log_2 N$ ($2n+3$ qubit) & Diklaim sublinear $O(m/\log m)$ \\
+    Bukti skalabilitas & Teoretis & Gagal di atas $\sim$70--80 bit \cite{khattar2023,aboumrad2023} \\
+    Konektivitas rangkaian & Terstruktur (penjumlah QFT) & \emph{All-to-all} ($n(n-1)/2$ gerbang $R_{ZZ}$ per lapisan) \\
     \bottomrule
   \end{tabular}
 \end{table}
-Tabel~\ref{tab:shor_vs_sqif} merangkum perbedaannya. Kebutuhan qubit yang
-kecil tidak berarti apa-apa tanpa jaminan bahwa algoritmanya benar-benar
-berhasil pada ukuran besar. Selain itu, hasil simulasi \emph{noise} pada
-Gambar~\ref{fig:dekoherensi} menunjukkan bahwa kedalaman rangkaian sangat
-menentukan keberhasilan; rangkaian QAOA \emph{all-to-all} dengan kedalaman ribuan
-pada perangkat \emph{noisy} akan menghadapi masalah yang sama, bahkan lebih berat
-setelah penambahan \emph{gate} SWAP saat transpilasi.
 
 \subsection{Implikasi terhadap Keamanan RSA}
-Estimasi sumber daya terbaru oleh Gidney \cite{gidney2025} menunjukkan bahwa
+Estimasi sumber daya oleh Gidney \cite{gidney2025} menunjukkan bahwa
 mematahkan RSA-2048 dengan algoritma Shor membutuhkan kurang dari $1$ juta
-qubit fisik \emph{noisy} (dengan \emph{gate error rate} $10^{-3}$ dan \emph{surface code cycle time} $1\,\mu\text{s}$) dalam waktu eksekusi kurang dari satu minggu.
-Angka ini merupakan penurunan sekitar 20 kali lipat dibandingkan estimasi tahun
-2019 (~20 juta qubit) berkat optimasi \emph{residue arithmetic} dan arsitektur \emph{error correction} terbaru. Apabila dikaitkan dengan hasil simulasi pada
-Gambar~\ref{fig:dekoherensi}---di mana rangkaian 11 qubit untuk $N=21$ sudah
-mengalami degradasi tajam akibat dekoherensi tanpa \emph{error correction}---terlihat
-jelas bahwa komputer kuantum era NISQ saat ini belum mengancam RSA-2048 secara
-langsung. Meskipun demikian, ancaman \emph{harvest now, decrypt later} membuat
-migrasi ke \emph{post-quantum cryptography}, seperti standar ML-KEM (FIPS 203) dan
-ML-DSA dari NIST \cite{nist_pqc}, menjadi agenda yang mendesak.
+qubit fisik \emph{noisy} (dengan \emph{gate error rate} $10^{-3}$ dan \emph{surface
+code cycle time} $1\,\mu\text{s}$) dalam waktu eksekusi kurang dari satu minggu.
+Hasil simulasi pada Gambar~\ref{fig:combined_sweep} memperlihatkan bahwa tanpa
+\emph{quantum error correction}, arsitektur \emph{honest} sudah mengalami
+keruntuhan koherensi sebelum mencapai ukuran modulus 12-bit. Dengan demikian,
+baik komputer kuantum era NISQ maupun skema variasional seperti Schnorr--QAOA
+belum mengancam RSA-2048 secara langsung, tetapi ancaman \emph{harvest now,
+decrypt later} menjadikan transisi menuju standar \emph{post-quantum
+cryptography} NIST seperti ML-KEM (FIPS 203) \cite{nist_pqc} sebagai langkah
+mitigasi yang mendesak.
 
 % ==================================================================
-\section{Kesimpulan}\label{sec:kesimpulan}
+\section{Kesimpulan dan Saran}\label{sec:kesimpulan}
 % ==================================================================
 
 \subsection{Kesimpulan}
 \begin{enumerate}[label=\arabic*.]
-  \item Keamanan RSA bergantung pada sulitnya faktorisasi $N = pq$; dengan
-        mengetahui $p$ dan $q$, nilai $\varphi(N)$ dan kunci privat $d$ dapat
-        dihitung secara efisien menggunakan algoritma Euclid yang diperluas.
-  \item Algoritma Shor mereduksi faktorisasi menjadi \emph{order finding} $r$ yang
-        diselesaikan secara kuantum melalui QPE pada operator \emph{modular exponentiation} $U_a$, diikuti oleh \emph{classical post-processing} berbasis \emph{continued fraction} untuk
-        mengekstrak $r$ dan memperoleh faktor nontrivial melalui FPB.
-  \item Simulasi Qiskit pada dua kasus RSA \emph{toy-sized} ($N=15$ dan
-        $N=21$) berhasil memulihkan kunci privat dan mendekripsi pesan pada
-        kondisi ideal untuk basis yang memenuhi syarat ($r$ genap dan
-        $a^{r/2} \not\equiv -1 \pmod N$), sementara pemodelan \emph{noise} sistem
-        kuantum terbuka ($T_1, T_2$, dan depolarisasi) menunjukkan peningkatan
-        entropi keluaran serta penurunan tajam peluang keberhasilan seiring
-        bertambahnya kedalaman rangkaian.
+  \item Keamanan kriptosistem RSA bergantung pada sulitnya memfaktorkan
+        modulus $N = pq$; pengetahuan atas $p$ dan $q$ memungkinkan pemulihan
+        kunci privat $d \equiv e^{-1} \pmod{\varphi(N)}$ secara efisien.
+  \item Perbandingan dua paradigma konstruksi \emph{oracle} menunjukkan jurang
+        kompleksitas yang tajam: pendekatan \emph{compiled oracle} memampatkan
+        register kerja menjadi $n_{\text{work}} \le 4$ qubit dengan jumlah
+        gerbang \texttt{cx} berskala linear $O(n)$ karena memanfaatkan
+        pengetahuan awal basis berorde kecil, sedangkan arsitektur \emph{honest
+        gate-level} berbasis penjumlah QFT Draper $2n+3$ qubit memiliki
+        kompleksitas $O(n^3)$ tanpa asumsi awal mengenai faktor maupun orde.
+  \item Pada simulasi 27 sampel RSA (\texttt{RSA-1} 4-bit hingga \texttt{RSA-27}
+        20-bit) dalam kondisi ideal, peluang keberhasilan murni QPE berskala
+        invarian pada pita teoritis $\varphi(r)/r \approx 31\%\text{--}51\%$.
+        Sebaliknya, penambahan \emph{noise} sistem kuantum terbuka ($T_1, T_2$,
+        dan depolarisasi) meruntuhkan peluang keberhasilan QPE pada arsitektur
+        \emph{honest} secara eksponensial dari $8{,}0\%$ (4-bit) menuju $0\%$
+        pada ukuran di atas 11-bit seiring jenuhnya entropi Shannon $H/t \to 1$.
   \item Klaim pemecahan RSA-2048 dengan 372 qubit melalui algoritma
-        Schnorr--QAOA tidak dapat dipertahankan: klaim tersebut bertumpu pada
-        asumsi dimensi lattice sublinear yang tidak terbukti dan, menurut
-        reproduksi independen, gagal pada bilangan di atas sekitar 70--80 bit.
-        Hingga saat ini, algoritma Shor dengan \emph{error correction} tetap menjadi
-        satu-satunya jalur kuantum yang terbukti mampu memecahkan RSA.
+        Schnorr--QAOA tidak dapat dipertahankan karena bertumpu pada asumsi
+        dimensi lattice sublinear yang gagal di atas sekitar 70--80 bit serta
+        memerlukan rangkaian QAOA \emph{all-to-all} berkedalaman ribuan yang
+        rapuh terhadap dekoherensi. Hingga saat ini, algoritma Shor yang
+        dilengkapi \emph{quantum error correction} tetap menjadi satu-satunya
+        jalur kuantum yang terbukti secara matematis mampu mematahkan RSA.
 \end{enumerate}
 
 \subsection{Saran}
-Penelitian selanjutnya dapat diperluas dengan membandingkan kinerja
-\emph{oracle} umum berbasis \emph{quantum adder} tanpa
-\emph{compilation} khusus, menguji eksekusi langsung pada perangkat keras IBM Quantum
-dengan teknik \emph{error mitigation} (\emph{zero-noise extrapolation} atau
-\emph{readout error mitigation}), serta membandingkan kebutuhan sumber daya
-serangan kuantum terhadap RSA dan skema \emph{lattice-based post-quantum cryptography}.
-
+Penelitian selanjutnya dapat diperluas dengan menguji eksekusi langsung
+rangkaian \emph{honest} berukuran kecil pada prosesor kuantum IBM Quantum
+menggunakan teknik \emph{error mitigation} (\emph{zero-noise extrapolation} dan
+\emph{readout error mitigation}), menerapkan optimasi aritmetika residu
+berbasis \emph{windowed arithmetic} untuk menekan kedalaman gerbang \texttt{cx},
+serta membandingkan ketahanan skema \emph{post-quantum cryptography} berbasis
+lattice terhadap serangan kuantum.
 
 % ==================================================================
 \begin{thebibliography}{99}
@@ -953,9 +994,29 @@ M.~A. Nielsen dan I.~L. Chuang,
 \emph{Quantum Computation and Quantum Information}, edisi ke-10.
 Cambridge University Press, 2010.
 
+\bibitem{draper2000}
+T.~G. Draper,
+``Addition on a quantum computer,''
+arXiv:quant-ph/0008033, 2000.
+
+\bibitem{beauregard2003}
+S.~Beauregard,
+``Circuit for Shor's algorithm using $2n+3$ qubits,''
+\emph{Quantum Information \& Computation}, vol.~3, no.~2, pp.~175--185, 2003.
+
+\bibitem{smolin2013}
+J.~A. Smolin, G.~Smith, dan A.~Vargo,
+``Oversimplifying quantum factoring,''
+\emph{Nature}, vol.~499, pp.~163--165, 2013.
+
 \bibitem{qiskit2024}
 A.~Javadi-Abhari \emph{et al.},
 ``Quantum computing with Qiskit,'' arXiv:2405.08810, 2024.
+
+\bibitem{gidney2021}
+C.~Gidney dan M.~Eker\aa,
+``How to factor 2048 bit RSA integers in 8 hours using 20 million noisy
+qubits,'' \emph{Quantum}, vol.~5, p.~433, 2021.
 
 \bibitem{gidney2025}
 C.~Gidney,
@@ -1022,15 +1083,32 @@ dan A.~K. Fedorov,
 ``Pitfalls of the sublinear QAOA-based factorization algorithm,''
 \emph{IEEE Access}, vol.~11, pp.~134760--134768, 2023.
 
-\bibitem{tesoro2023}
-\todo{verifikasi nama penulis}
+\bibitem{aboumrad2023}
+W.~Aboumrad, D.~Widdows, dan A.~Kaushik,
 ``Quantum and classical combinatorial optimizations applied to lattice-based
 factorization,'' arXiv:2308.07804, 2023.
+
+\bibitem{schnorr1991}
+C.~P. Schnorr,
+``Factoring integers and computing discrete logarithms via diophantine
+approximation,'' dalam \emph{Advances in Cryptology --- EUROCRYPT '91},
+Lecture Notes in Computer Science, vol.~547, pp.~281--293, Springer, 1991.
 
 \bibitem{schnorr2021}
 C.~P. Schnorr,
 ``Fast factoring integers by SVP algorithms, corrected,''
 Cryptology ePrint Archive, Paper 2021/933, 2021.
+\url{https://eprint.iacr.org/2021/933}
+
+\bibitem{lll1982}
+A.~K. Lenstra, H.~W. Lenstra, dan L.~Lov\'asz,
+``Factoring polynomials with rational coefficients,''
+\emph{Mathematische Annalen}, vol.~261, pp.~515--534, 1982.
+
+\bibitem{babai1986}
+L.~Babai,
+``On Lov\'asz' lattice reduction and the nearest lattice point problem,''
+\emph{Combinatorica}, vol.~6, no.~1, pp.~1--13, 1986.
 
 \bibitem{farhi2014}
 E.~Farhi, J.~Goldstone, dan S.~Gutmann,
