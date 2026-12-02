@@ -486,8 +486,8 @@ qubit penghitung).
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{../figures/rangkaian_RSA-1_compiled.pdf}\\[6pt]
-  \includegraphics[width=\textwidth]{../figures/rangkaian_RSA-1_honest.pdf}
+  \includegraphics[width=\textwidth]{figures/rangkaian_RSA-1_compiled.pdf}\\[6pt]
+  \includegraphics[width=\textwidth]{figures/rangkaian_RSA-1_honest.pdf}
   \caption{Perbandingan arsitektur rangkaian lengkap untuk kasus \texttt{RSA-1} ($N = 15$, $t = 8$):
   (atas) \emph{Compiled Oracle} menggunakan 12 qubit total ($8$ penghitung + $4$ kerja);
   (bawah) \emph{Honest Gate-Level} menggunakan 18 qubit total ($8$ penghitung + $4$ register $x$ + $5$ akumulator $b$ + $1$ \emph{ancilla}).}
@@ -496,8 +496,8 @@ qubit penghitung).
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{../figures/rangkaian_RSA-2_compiled.pdf}\\[6pt]
-  \includegraphics[width=\textwidth]{../figures/rangkaian_RSA-2_honest.pdf}
+  \includegraphics[width=\textwidth]{figures/rangkaian_RSA-2_compiled.pdf}\\[6pt]
+  \includegraphics[width=\textwidth]{figures/rangkaian_RSA-2_honest.pdf}
   \caption{Perbandingan arsitektur rangkaian lengkap untuk kasus \texttt{RSA-2} ($N = 21$, $t = 10$):
   (atas) \emph{Compiled Oracle} menggunakan 13 qubit total ($10$ penghitung + $3$ kerja untuk $r=6$);
   (bawah) \emph{Honest Gate-Level} menggunakan 22 qubit total ($10$ penghitung + $5$ register $x$ + $6$ akumulator $b$ + $1$ \emph{ancilla}).}
@@ -703,21 +703,21 @@ dan Gambar~\ref{fig:combined_sweep}.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{../figures/combined_4way_distribusi_sukses.pdf}
+  \includegraphics[width=\textwidth]{figures/combined_4way_distribusi_sukses.pdf}
   \caption{Perbandingan empat skenario pada 27 sampel RSA: (kiri) distribusi estimasi fase QPE teragregasi $\tilde{\theta} = \tilde{y}/2^t$; (kanan) peluang keberhasilan \emph{shot} kuantum QPE per sampel.}
   \label{fig:combined_dist}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{../figures/combined_4way_waktu_kompleksitas.pdf}
+  \includegraphics[width=\textwidth]{figures/combined_4way_waktu_kompleksitas.pdf}
   \caption{Perbandingan kompleksitas komputasi: (kiri) waktu eksekusi \emph{loop} per sampel pada skala logaritmik; (kanan) penskalaan waktu simulasi QPE dan jumlah gerbang \texttt{cx} terhadap panjang bit modulus $n$.}
   \label{fig:combined_time}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{../figures/combined_4way_dekoherensi_sweep.pdf}
+  \includegraphics[width=\textwidth]{figures/combined_4way_dekoherensi_sweep.pdf}
   \caption{Sapuan laju dekoherensi ($\gamma/\gamma_0 \in [0, 4]$) yang menghubungkan batas ideal ($\gamma/\gamma_0 = 0$) dengan rezim sistem kuantum terbuka: (kiri) degradasi peluang keberhasilan rata-rata QPE; (kanan) saturasi entropi Shannon ternormalisasi $H/t$ menuju batas campuran maksimal.}
   \label{fig:combined_sweep}
 \end{figure}

@@ -2,13 +2,13 @@
   "metadata": {
     "shots": 2048,
     "seed": 42,
-    "total_runtime_sec": 195.34852591399977
+    "total_runtime_sec": 3404.062250916002
   },
   "scenarios": {
     "compiled_ideal": [
       {
         "idx": 1,
-        "label": "RSA-1 (N=15)",
+        "label": "RSA-1",
         "N": 15,
         "n_bits": 4,
         "t": 8,
@@ -24,12 +24,12 @@
         "suc_loop_pct": 49.951171875,
         "suc_qpe_pct": 49.951171875,
         "entropy_bits": 1.9997759146192358,
-        "time_loop_sec": 0.06430126600025687,
-        "time_qpe_sec": 0.06429672600097547
+        "time_loop_sec": 0.026353148998168763,
+        "time_qpe_sec": 0.026347964001615765
       },
       {
         "idx": 2,
-        "label": "RSA-2 (N=21)",
+        "label": "RSA-2",
         "N": 21,
         "n_bits": 5,
         "t": 10,
@@ -45,12 +45,12 @@
         "suc_loop_pct": 32.51953125,
         "suc_qpe_pct": 32.51953125,
         "entropy_bits": 3.7247385640655315,
-        "time_loop_sec": 0.10644148500068695,
-        "time_qpe_sec": 0.10643674899984035
+        "time_loop_sec": 0.06171187899963115,
+        "time_qpe_sec": 0.061707601002126466
       },
       {
         "idx": 3,
-        "label": "RSA-3 (N=33)",
+        "label": "RSA-3",
         "N": 33,
         "n_bits": 6,
         "t": 12,
@@ -66,12 +66,12 @@
         "suc_loop_pct": 40.0390625,
         "suc_qpe_pct": 40.0390625,
         "entropy_bits": 4.428811154966041,
-        "time_loop_sec": 0.08353739300036978,
-        "time_qpe_sec": 0.08353367200106732
+        "time_loop_sec": 0.04785295799956657,
+        "time_qpe_sec": 0.04784898900106782
       },
       {
         "idx": 4,
-        "label": "RSA-4 (N=35)",
+        "label": "RSA-4",
         "N": 35,
         "n_bits": 6,
         "t": 12,
@@ -87,12 +87,12 @@
         "suc_loop_pct": 33.3984375,
         "suc_qpe_pct": 33.3984375,
         "entropy_bits": 4.675586721268648,
-        "time_loop_sec": 0.0817156730008719,
-        "time_qpe_sec": 0.08171132700044836
+        "time_loop_sec": 0.048153942996577825,
+        "time_qpe_sec": 0.0481499960005749
       },
       {
         "idx": 5,
-        "label": "RSA-5 (N=55)",
+        "label": "RSA-5",
         "N": 55,
         "n_bits": 6,
         "t": 12,
@@ -108,12 +108,12 @@
         "suc_loop_pct": 38.330078125,
         "suc_qpe_pct": 38.330078125,
         "entropy_bits": 4.378659478360552,
-        "time_loop_sec": 0.08198343699950783,
-        "time_qpe_sec": 0.08197898300022644
+        "time_loop_sec": 0.04935047799881431,
+        "time_qpe_sec": 0.049346037001669174
       },
       {
         "idx": 6,
-        "label": "RSA-6 (N=77)",
+        "label": "RSA-6",
         "N": 77,
         "n_bits": 7,
         "t": 14,
@@ -129,12 +129,12 @@
         "suc_loop_pct": 38.330078125,
         "suc_qpe_pct": 38.330078125,
         "entropy_bits": 4.40864065415494,
-        "time_loop_sec": 0.08520728899929964,
-        "time_qpe_sec": 0.08520267799940484
+        "time_loop_sec": 0.04935483799999929,
+        "time_qpe_sec": 0.049350482000591
       },
       {
         "idx": 7,
-        "label": "RSA-7 (N=91)",
+        "label": "RSA-7",
         "N": 91,
         "n_bits": 7,
         "t": 14,
@@ -150,12 +150,12 @@
         "suc_loop_pct": 31.73828125,
         "suc_qpe_pct": 31.73828125,
         "entropy_bits": 4.602786075787534,
-        "time_loop_sec": 0.0876925749998918,
-        "time_qpe_sec": 0.08768915099972219
+        "time_loop_sec": 0.0500767449993873,
+        "time_qpe_sec": 0.050072647998604225
       },
       {
         "idx": 8,
-        "label": "RSA-8 (N=143)",
+        "label": "RSA-8",
         "N": 143,
         "n_bits": 8,
         "t": 16,
@@ -171,12 +171,12 @@
         "suc_loop_pct": 51.171875,
         "suc_qpe_pct": 51.171875,
         "entropy_bits": 1.9994237148384424,
-        "time_loop_sec": 0.048494614000446745,
-        "time_qpe_sec": 0.04849080800158845
+        "time_loop_sec": 0.012122393000026932,
+        "time_qpe_sec": 0.012118452999857254
       },
       {
         "idx": 9,
-        "label": "RSA-9 (N=221)",
+        "label": "RSA-9",
         "N": 221,
         "n_bits": 8,
         "t": 16,
@@ -192,12 +192,12 @@
         "suc_loop_pct": 33.935546875,
         "suc_qpe_pct": 33.935546875,
         "entropy_bits": 4.631464816086689,
-        "time_loop_sec": 0.09016262600016489,
-        "time_qpe_sec": 0.09015875400109508
+        "time_loop_sec": 0.051613600000564475,
+        "time_qpe_sec": 0.05160919800255215
       },
       {
         "idx": 10,
-        "label": "RSA-10 (N=323)",
+        "label": "RSA-10",
         "N": 323,
         "n_bits": 9,
         "t": 18,
@@ -213,12 +213,12 @@
         "suc_loop_pct": 49.560546875,
         "suc_qpe_pct": 49.560546875,
         "entropy_bits": 3.992001585289768,
-        "time_loop_sec": 0.09166471999924397,
-        "time_qpe_sec": 0.09166117700078757
+        "time_loop_sec": 0.0525713770002767,
+        "time_qpe_sec": 0.052567134000128135
       },
       {
         "idx": 11,
-        "label": "RSA-11 (N=437)",
+        "label": "RSA-11",
         "N": 437,
         "n_bits": 9,
         "t": 18,
@@ -234,12 +234,12 @@
         "suc_loop_pct": 35.107421875,
         "suc_qpe_pct": 35.107421875,
         "entropy_bits": 3.646649611068966,
-        "time_loop_sec": 0.06428675799907069,
-        "time_qpe_sec": 0.06427984999936598
+        "time_loop_sec": 0.021282885001710383,
+        "time_qpe_sec": 0.02127906199893914
       },
       {
         "idx": 12,
-        "label": "RSA-12 (N=667)",
+        "label": "RSA-12",
         "N": 667,
         "n_bits": 10,
         "t": 20,
@@ -255,12 +255,12 @@
         "suc_loop_pct": 42.578125,
         "suc_qpe_pct": 42.578125,
         "entropy_bits": 4.892184632928718,
-        "time_loop_sec": 0.09042790899911779,
-        "time_qpe_sec": 0.09042374799901154
+        "time_loop_sec": 0.055918039000971476,
+        "time_qpe_sec": 0.05591413799993461
       },
       {
         "idx": 13,
-        "label": "RSA-13 (N=899)",
+        "label": "RSA-13",
         "N": 899,
         "n_bits": 10,
         "t": 20,
@@ -276,12 +276,12 @@
         "suc_loop_pct": 43.359375,
         "suc_qpe_pct": 43.359375,
         "entropy_bits": 4.874594762504002,
-        "time_loop_sec": 0.09337858599974425,
-        "time_qpe_sec": 0.0933741579992784
+        "time_loop_sec": 0.055552753001393285,
+        "time_qpe_sec": 0.055548902000737144
       },
       {
         "idx": 14,
-        "label": "RSA-14 (N=1147)",
+        "label": "RSA-14",
         "N": 1147,
         "n_bits": 11,
         "t": 22,
@@ -297,12 +297,12 @@
         "suc_loop_pct": 33.88671875,
         "suc_qpe_pct": 33.88671875,
         "entropy_bits": 4.682540265046655,
-        "time_loop_sec": 0.09323072000006505,
-        "time_qpe_sec": 0.09322680500008573
+        "time_loop_sec": 0.05605562499840744,
+        "time_qpe_sec": 0.05605096999715897
       },
       {
         "idx": 15,
-        "label": "RSA-15 (N=1517)",
+        "label": "RSA-15",
         "N": 1517,
         "n_bits": 11,
         "t": 22,
@@ -318,14 +318,182 @@
         "suc_loop_pct": 50.634765625,
         "suc_qpe_pct": 50.634765625,
         "entropy_bits": 2.9995665321671074,
-        "time_loop_sec": 0.06013408699982392,
-        "time_qpe_sec": 0.060129689998575486
+        "time_loop_sec": 0.022837092001282144,
+        "time_qpe_sec": 0.02283289499973762
+      },
+      {
+        "idx": 16,
+        "label": "RSA-16",
+        "N": 2021,
+        "n_bits": 11,
+        "t": 22,
+        "a": 140,
+        "attempts": 1,
+        "method": "Kuantum (Compiled)",
+        "factors": [
+          43,
+          47
+        ],
+        "cx": 5423,
+        "depth": 10318,
+        "suc_loop_pct": 42.96875,
+        "suc_qpe_pct": 42.96875,
+        "entropy_bits": 4.923758344977326,
+        "time_loop_sec": 0.05900990100053605,
+        "time_qpe_sec": 0.05900523699892801
+      },
+      {
+        "idx": 17,
+        "label": "RSA-17",
+        "N": 3127,
+        "n_bits": 12,
+        "t": 24,
+        "a": 235,
+        "attempts": 1,
+        "method": "Kuantum (Compiled)",
+        "factors": [
+          53,
+          59
+        ],
+        "cx": 468,
+        "depth": 432,
+        "suc_loop_pct": 49.853515625,
+        "suc_qpe_pct": 49.853515625,
+        "entropy_bits": 1.9984355240662415,
+        "time_loop_sec": 0.014856572001008317,
+        "time_qpe_sec": 0.01485261299967533
+      },
+      {
+        "idx": 18,
+        "label": "RSA-18",
+        "N": 4757,
+        "n_bits": 13,
+        "t": 26,
+        "a": 267,
+        "attempts": 1,
+        "method": "Kuantum (Compiled)",
+        "factors": [
+          67,
+          71
+        ],
+        "cx": 6461,
+        "depth": 12194,
+        "suc_loop_pct": 38.720703125,
+        "suc_qpe_pct": 38.720703125,
+        "entropy_bits": 4.401894012417914,
+        "time_loop_sec": 0.05737570600103936,
+        "time_qpe_sec": 0.05736906300080591
+      },
+      {
+        "idx": 19,
+        "label": "RSA-19",
+        "N": 7031,
+        "n_bits": 13,
+        "t": 26,
+        "a": 55,
+        "attempts": 1,
+        "method": "Kuantum (Compiled)",
+        "factors": [
+          79,
+          89
+        ],
+        "cx": 6461,
+        "depth": 12168,
+        "suc_loop_pct": 33.349609375,
+        "suc_qpe_pct": 33.349609375,
+        "entropy_bits": 4.675924268396776,
+        "time_loop_sec": 0.060249115002079634,
+        "time_qpe_sec": 0.060245115997531684
+      },
+      {
+        "idx": 20,
+        "label": "RSA-20",
+        "N": 10403,
+        "n_bits": 14,
+        "t": 28,
+        "a": 825,
+        "attempts": 1,
+        "method": "Kuantum (Compiled)",
+        "factors": [
+          101,
+          103
+        ],
+        "cx": 6986,
+        "depth": 13132,
+        "suc_loop_pct": 41.50390625,
+        "suc_qpe_pct": 41.50390625,
+        "entropy_bits": 4.4156584131399965,
+        "time_loop_sec": 0.06141875799949048,
+        "time_qpe_sec": 0.061412290000589564
+      },
+      {
+        "idx": 21,
+        "label": "RSA-21",
+        "N": 16637,
+        "n_bits": 15,
+        "t": 30,
+        "a": 654,
+        "attempts": 1,
+        "method": "Kuantum (Compiled)",
+        "factors": [
+          127,
+          131
+        ],
+        "cx": 1995,
+        "depth": 3150,
+        "suc_loop_pct": 34.033203125,
+        "suc_qpe_pct": 34.033203125,
+        "entropy_bits": 3.624973532553777,
+        "time_loop_sec": 0.028163973001937848,
+        "time_qpe_sec": 0.028159328001493122
+      },
+      {
+        "idx": 22,
+        "label": "RSA-22",
+        "N": 25591,
+        "n_bits": 15,
+        "t": 30,
+        "a": 327,
+        "attempts": 1,
+        "method": "Kuantum (Compiled)",
+        "factors": [
+          157,
+          163
+        ],
+        "cx": 1995,
+        "depth": 3150,
+        "suc_loop_pct": 34.521484375,
+        "suc_qpe_pct": 34.521484375,
+        "entropy_bits": 3.7485552953363315,
+        "time_loop_sec": 0.027397892998124007,
+        "time_qpe_sec": 0.02739342000131728
+      },
+      {
+        "idx": 23,
+        "label": "RSA-23",
+        "N": 41989,
+        "n_bits": 16,
+        "t": 32,
+        "a": 1195,
+        "attempts": 1,
+        "method": "Kuantum (Compiled)",
+        "factors": [
+          199,
+          211
+        ],
+        "cx": 8048,
+        "depth": 15008,
+        "suc_loop_pct": 39.404296875,
+        "suc_qpe_pct": 39.404296875,
+        "entropy_bits": 4.41421302476055,
+        "time_loop_sec": 0.0661878600003547,
+        "time_qpe_sec": 0.06618298399916966
       }
     ],
     "compiled_noisy": [
       {
         "idx": 1,
-        "label": "RSA-1 (N=15)",
+        "label": "RSA-1",
         "N": 15,
         "n_bits": 4,
         "t": 8,
@@ -341,12 +509,12 @@
         "suc_loop_pct": 35.107421875,
         "suc_qpe_pct": 35.107421875,
         "entropy_bits": 3.989922183293663,
-        "time_loop_sec": 2.344321425000089,
-        "time_qpe_sec": 2.344316020000406
+        "time_loop_sec": 2.3147303330006253,
+        "time_qpe_sec": 2.3147249309986364
       },
       {
         "idx": 2,
-        "label": "RSA-2 (N=21)",
+        "label": "RSA-2",
         "N": 21,
         "n_bits": 5,
         "t": 10,
@@ -362,12 +530,12 @@
         "suc_loop_pct": 8.88671875,
         "suc_qpe_pct": 8.88671875,
         "entropy_bits": 8.5675171911176,
-        "time_loop_sec": 9.09207928700016,
-        "time_qpe_sec": 9.092075029000625
+        "time_loop_sec": 9.542895375998341,
+        "time_qpe_sec": 9.542890901997453
       },
       {
         "idx": 3,
-        "label": "RSA-3 (N=33)",
+        "label": "RSA-3",
         "N": 33,
         "n_bits": 6,
         "t": 12,
@@ -383,12 +551,12 @@
         "suc_loop_pct": 3.173828125,
         "suc_qpe_pct": 3.173828125,
         "entropy_bits": 10.55841134492614,
-        "time_loop_sec": 0.08655286499924841,
-        "time_qpe_sec": 0.08654898399981903
+        "time_loop_sec": 0.0496822200002498,
+        "time_qpe_sec": 0.04967831699832459
       },
       {
         "idx": 4,
-        "label": "RSA-4 (N=35)",
+        "label": "RSA-4",
         "N": 35,
         "n_bits": 6,
         "t": 12,
@@ -404,12 +572,12 @@
         "suc_loop_pct": 1.3671875,
         "suc_qpe_pct": 1.3671875,
         "entropy_bits": 10.531546330273477,
-        "time_loop_sec": 0.08620118599901616,
-        "time_qpe_sec": 0.08619742100017902
+        "time_loop_sec": 0.051041486000031,
+        "time_qpe_sec": 0.05103770200003055
       },
       {
         "idx": 5,
-        "label": "RSA-5 (N=55)",
+        "label": "RSA-5",
         "N": 55,
         "n_bits": 6,
         "t": 12,
@@ -425,12 +593,12 @@
         "suc_loop_pct": 4.150390625,
         "suc_qpe_pct": 4.150390625,
         "entropy_bits": 10.541250579775884,
-        "time_loop_sec": 0.08670674200038775,
-        "time_qpe_sec": 0.08670277700002771
+        "time_loop_sec": 0.052846119997411733,
+        "time_qpe_sec": 0.05284150100123952
       },
       {
         "idx": 6,
-        "label": "RSA-6 (N=77)",
+        "label": "RSA-6",
         "N": 77,
         "n_bits": 7,
         "t": 14,
@@ -446,12 +614,12 @@
         "suc_loop_pct": 3.271484375,
         "suc_qpe_pct": 3.271484375,
         "entropy_bits": 10.85581825560784,
-        "time_loop_sec": 0.08645798100042157,
-        "time_qpe_sec": 0.08645269299995562
+        "time_loop_sec": 0.05326734000118449,
+        "time_qpe_sec": 0.05326334400160704
       },
       {
         "idx": 7,
-        "label": "RSA-7 (N=91)",
+        "label": "RSA-7",
         "N": 91,
         "n_bits": 7,
         "t": 14,
@@ -467,12 +635,12 @@
         "suc_loop_pct": 2.099609375,
         "suc_qpe_pct": 2.099609375,
         "entropy_bits": 10.880122180173668,
-        "time_loop_sec": 0.08562330899985682,
-        "time_qpe_sec": 0.0856196299992007
+        "time_loop_sec": 0.053835077000258025,
+        "time_qpe_sec": 0.0538310800002364
       },
       {
         "idx": 8,
-        "label": "RSA-8 (N=143)",
+        "label": "RSA-8",
         "N": 143,
         "n_bits": 8,
         "t": 16,
@@ -488,12 +656,12 @@
         "suc_loop_pct": 21.38671875,
         "suc_qpe_pct": 21.38671875,
         "entropy_bits": 5.998125939120161,
-        "time_loop_sec": 0.05309458299961989,
-        "time_qpe_sec": 0.05309103300169227
+        "time_loop_sec": 0.014397256996744545,
+        "time_qpe_sec": 0.01439360999938799
       },
       {
         "idx": 9,
-        "label": "RSA-9 (N=221)",
+        "label": "RSA-9",
         "N": 221,
         "n_bits": 8,
         "t": 16,
@@ -509,12 +677,12 @@
         "suc_loop_pct": 2.44140625,
         "suc_qpe_pct": 2.44140625,
         "entropy_bits": 10.97265625,
-        "time_loop_sec": 0.09098746900053811,
-        "time_qpe_sec": 0.09098323800026265
+        "time_loop_sec": 0.055379625999194104,
+        "time_qpe_sec": 0.05537567400097032
       },
       {
         "idx": 10,
-        "label": "RSA-10 (N=323)",
+        "label": "RSA-10",
         "N": 323,
         "n_bits": 9,
         "t": 18,
@@ -530,12 +698,12 @@
         "suc_loop_pct": 1.806640625,
         "suc_qpe_pct": 1.806640625,
         "entropy_bits": 10.994140625,
-        "time_loop_sec": 0.09578885200062359,
-        "time_qpe_sec": 0.0957846459987195
+        "time_loop_sec": 0.05945623300067382,
+        "time_qpe_sec": 0.05945165899902349
       },
       {
         "idx": 11,
-        "label": "RSA-11 (N=437)",
+        "label": "RSA-11",
         "N": 437,
         "n_bits": 9,
         "t": 18,
@@ -551,12 +719,12 @@
         "suc_loop_pct": 6.201171875,
         "suc_qpe_pct": 6.201171875,
         "entropy_bits": 10.855114186078433,
-        "time_loop_sec": 0.06514117699953204,
-        "time_qpe_sec": 0.06513660599921423
+        "time_loop_sec": 0.02615884599799756,
+        "time_qpe_sec": 0.02615455099657993
       },
       {
         "idx": 12,
-        "label": "RSA-12 (N=667)",
+        "label": "RSA-12",
         "N": 667,
         "n_bits": 10,
         "t": 20,
@@ -572,12 +740,12 @@
         "suc_loop_pct": 2.001953125,
         "suc_qpe_pct": 2.001953125,
         "entropy_bits": 10.9970703125,
-        "time_loop_sec": 0.09354059599900211,
-        "time_qpe_sec": 0.09353652900063025
+        "time_loop_sec": 0.06032686699836631,
+        "time_qpe_sec": 0.06032282800151734
       },
       {
         "idx": 13,
-        "label": "RSA-13 (N=899)",
+        "label": "RSA-13",
         "N": 899,
         "n_bits": 10,
         "t": 20,
@@ -593,12 +761,12 @@
         "suc_loop_pct": 2.099609375,
         "suc_qpe_pct": 2.099609375,
         "entropy_bits": 10.998046875,
-        "time_loop_sec": 0.0968430660013837,
-        "time_qpe_sec": 0.09683855099865468
+        "time_loop_sec": 0.06087010500050383,
+        "time_qpe_sec": 0.060866047999297734
       },
       {
         "idx": 14,
-        "label": "RSA-14 (N=1147)",
+        "label": "RSA-14",
         "N": 1147,
         "n_bits": 11,
         "t": 22,
@@ -614,12 +782,12 @@
         "suc_loop_pct": 1.904296875,
         "suc_qpe_pct": 1.904296875,
         "entropy_bits": 10.9990234375,
-        "time_loop_sec": 0.09690338800101017,
-        "time_qpe_sec": 0.09689845999855606
+        "time_loop_sec": 0.06272333200104185,
+        "time_qpe_sec": 0.0627184529985243
       },
       {
         "idx": 15,
-        "label": "RSA-15 (N=1517)",
+        "label": "RSA-15",
         "N": 1517,
         "n_bits": 11,
         "t": 22,
@@ -635,14 +803,182 @@
         "suc_loop_pct": 4.541015625,
         "suc_qpe_pct": 4.541015625,
         "entropy_bits": 10.898657775868342,
-        "time_loop_sec": 0.0656216030001815,
-        "time_qpe_sec": 0.06561794600020221
+        "time_loop_sec": 0.03001387599942973,
+        "time_qpe_sec": 0.030009376001544297
+      },
+      {
+        "idx": 16,
+        "label": "RSA-16",
+        "N": 2021,
+        "n_bits": 11,
+        "t": 22,
+        "a": 140,
+        "attempts": 1,
+        "method": "Kuantum (Compiled)",
+        "factors": [
+          43,
+          47
+        ],
+        "cx": 5423,
+        "depth": 10318,
+        "suc_loop_pct": 1.7578125,
+        "suc_qpe_pct": 1.7578125,
+        "entropy_bits": 11.0,
+        "time_loop_sec": 0.06405681100295624,
+        "time_qpe_sec": 0.06405193499813322
+      },
+      {
+        "idx": 17,
+        "label": "RSA-17",
+        "N": 3127,
+        "n_bits": 12,
+        "t": 24,
+        "a": 235,
+        "attempts": 1,
+        "method": "Kuantum (Compiled)",
+        "factors": [
+          53,
+          59
+        ],
+        "cx": 468,
+        "depth": 432,
+        "suc_loop_pct": 9.5703125,
+        "suc_qpe_pct": 9.5703125,
+        "entropy_bits": 8.865264138261743,
+        "time_loop_sec": 0.018602520001877565,
+        "time_qpe_sec": 0.018598479000502266
+      },
+      {
+        "idx": 18,
+        "label": "RSA-18",
+        "N": 4757,
+        "n_bits": 13,
+        "t": 26,
+        "a": 267,
+        "attempts": 1,
+        "method": "Kuantum (Compiled)",
+        "factors": [
+          67,
+          71
+        ],
+        "cx": 6461,
+        "depth": 12194,
+        "suc_loop_pct": 3.22265625,
+        "suc_qpe_pct": 3.22265625,
+        "entropy_bits": 11.0,
+        "time_loop_sec": 0.06291555300049367,
+        "time_qpe_sec": 0.06291128700104309
+      },
+      {
+        "idx": 19,
+        "label": "RSA-19",
+        "N": 7031,
+        "n_bits": 13,
+        "t": 26,
+        "a": 55,
+        "attempts": 1,
+        "method": "Kuantum (Compiled)",
+        "factors": [
+          79,
+          89
+        ],
+        "cx": 6461,
+        "depth": 12168,
+        "suc_loop_pct": 1.806640625,
+        "suc_qpe_pct": 1.806640625,
+        "entropy_bits": 11.0,
+        "time_loop_sec": 0.06583559800128569,
+        "time_qpe_sec": 0.06583125099859899
+      },
+      {
+        "idx": 20,
+        "label": "RSA-20",
+        "N": 10403,
+        "n_bits": 14,
+        "t": 28,
+        "a": 825,
+        "attempts": 1,
+        "method": "Kuantum (Compiled)",
+        "factors": [
+          101,
+          103
+        ],
+        "cx": 6986,
+        "depth": 13132,
+        "suc_loop_pct": 3.02734375,
+        "suc_qpe_pct": 3.02734375,
+        "entropy_bits": 11.0,
+        "time_loop_sec": 0.06671465300314594,
+        "time_qpe_sec": 0.06670814999961294
+      },
+      {
+        "idx": 21,
+        "label": "RSA-21",
+        "N": 16637,
+        "n_bits": 15,
+        "t": 30,
+        "a": 654,
+        "attempts": 1,
+        "method": "Kuantum (Compiled)",
+        "factors": [
+          127,
+          131
+        ],
+        "cx": 1995,
+        "depth": 3150,
+        "suc_loop_pct": 4.19921875,
+        "suc_qpe_pct": 4.19921875,
+        "entropy_bits": 11.0,
+        "time_loop_sec": 0.035373914000956574,
+        "time_qpe_sec": 0.035369286000786815
+      },
+      {
+        "idx": 22,
+        "label": "RSA-22",
+        "N": 25591,
+        "n_bits": 15,
+        "t": 30,
+        "a": 327,
+        "attempts": 1,
+        "method": "Kuantum (Compiled)",
+        "factors": [
+          157,
+          163
+        ],
+        "cx": 1995,
+        "depth": 3150,
+        "suc_loop_pct": 4.00390625,
+        "suc_qpe_pct": 4.00390625,
+        "entropy_bits": 11.0,
+        "time_loop_sec": 0.033583967000595294,
+        "time_qpe_sec": 0.03357951799989678
+      },
+      {
+        "idx": 23,
+        "label": "RSA-23",
+        "N": 41989,
+        "n_bits": 16,
+        "t": 32,
+        "a": 1195,
+        "attempts": 1,
+        "method": "Kuantum (Compiled)",
+        "factors": [
+          199,
+          211
+        ],
+        "cx": 8048,
+        "depth": 15008,
+        "suc_loop_pct": 2.294921875,
+        "suc_qpe_pct": 2.294921875,
+        "entropy_bits": 11.0,
+        "time_loop_sec": 0.07662320300005376,
+        "time_qpe_sec": 0.07661599799757823
       }
     ],
     "honest_ideal": [
       {
         "idx": 1,
-        "label": "RSA-1 (N=15)",
+        "label": "RSA-1",
         "N": 15,
         "n_bits": 4,
         "t": 8,
@@ -658,12 +994,12 @@
         "suc_loop_pct": 100.0,
         "suc_qpe_pct": 47.4609375,
         "entropy_bits": 1.9980904475868917,
-        "time_loop_sec": 4.6801000280538574e-05,
-        "time_qpe_sec": 0.8163566319999518
+        "time_loop_sec": 4.862699643126689e-05,
+        "time_qpe_sec": 0.6543471539989696
       },
       {
         "idx": 2,
-        "label": "RSA-2 (N=21)",
+        "label": "RSA-2",
         "N": 21,
         "n_bits": 5,
         "t": 10,
@@ -679,12 +1015,12 @@
         "suc_loop_pct": 31.591796875,
         "suc_qpe_pct": 31.591796875,
         "entropy_bits": 3.677162092235817,
-        "time_loop_sec": 0.09916590899956645,
-        "time_qpe_sec": 0.09913201999916055
+        "time_loop_sec": 0.06786195499807945,
+        "time_qpe_sec": 0.06781584700001986
       },
       {
         "idx": 3,
-        "label": "RSA-3 (N=33)",
+        "label": "RSA-3",
         "N": 33,
         "n_bits": 6,
         "t": 12,
@@ -700,12 +1036,12 @@
         "suc_loop_pct": 40.0390625,
         "suc_qpe_pct": 40.0390625,
         "entropy_bits": 4.428811154966041,
-        "time_loop_sec": 0.13257079600043653,
-        "time_qpe_sec": 0.13255590200060396
+        "time_loop_sec": 0.10004181600015727,
+        "time_qpe_sec": 0.10002707699823077
       },
       {
         "idx": 4,
-        "label": "RSA-4 (N=35)",
+        "label": "RSA-4",
         "N": 35,
         "n_bits": 6,
         "t": 12,
@@ -721,12 +1057,12 @@
         "suc_loop_pct": 33.203125,
         "suc_qpe_pct": 33.203125,
         "entropy_bits": 3.715068717606466,
-        "time_loop_sec": 0.13459644000067783,
-        "time_qpe_sec": 0.1345801860006759
+        "time_loop_sec": 0.10301908199835452,
+        "time_qpe_sec": 0.10300398699837388
       },
       {
         "idx": 5,
-        "label": "RSA-5 (N=55)",
+        "label": "RSA-5",
         "N": 55,
         "n_bits": 6,
         "t": 12,
@@ -742,12 +1078,12 @@
         "suc_loop_pct": 38.4765625,
         "suc_qpe_pct": 38.4765625,
         "entropy_bits": 5.336686903206782,
-        "time_loop_sec": 0.15644655699907162,
-        "time_qpe_sec": 0.15643081199959852
+        "time_loop_sec": 0.12793719899855205,
+        "time_qpe_sec": 0.12792088400237844
       },
       {
         "idx": 6,
-        "label": "RSA-6 (N=77)",
+        "label": "RSA-6",
         "N": 77,
         "n_bits": 7,
         "t": 14,
@@ -763,12 +1099,12 @@
         "suc_loop_pct": 26.123046875,
         "suc_qpe_pct": 26.123046875,
         "entropy_bits": 5.823885272817813,
-        "time_loop_sec": 1.0306350400005613,
-        "time_qpe_sec": 0.21669310899960692
+        "time_loop_sec": 0.7353243459983787,
+        "time_qpe_sec": 0.17848578900157008
       },
       {
         "idx": 7,
-        "label": "RSA-7 (N=91)",
+        "label": "RSA-7",
         "N": 91,
         "n_bits": 7,
         "t": 14,
@@ -784,12 +1120,12 @@
         "suc_loop_pct": 31.73828125,
         "suc_qpe_pct": 31.73828125,
         "entropy_bits": 4.602786075787534,
-        "time_loop_sec": 0.2328585680006654,
-        "time_qpe_sec": 0.23284383400095976
+        "time_loop_sec": 0.20322784300151397,
+        "time_qpe_sec": 0.20321279899872025
       },
       {
         "idx": 8,
-        "label": "RSA-8 (N=143)",
+        "label": "RSA-8",
         "N": 143,
         "n_bits": 8,
         "t": 16,
@@ -805,12 +1141,12 @@
         "suc_loop_pct": 51.171875,
         "suc_qpe_pct": 51.171875,
         "entropy_bits": 1.9994237148384424,
-        "time_loop_sec": 0.31583155400039686,
-        "time_qpe_sec": 0.3158184580006491
+        "time_loop_sec": 0.2906011449995276,
+        "time_qpe_sec": 0.2905871680013661
       },
       {
         "idx": 9,
-        "label": "RSA-9 (N=221)",
+        "label": "RSA-9",
         "N": 221,
         "n_bits": 8,
         "t": 16,
@@ -826,12 +1162,12 @@
         "suc_loop_pct": 32.568359375,
         "suc_qpe_pct": 32.568359375,
         "entropy_bits": 6.515967510700267,
-        "time_loop_sec": 0.43378276099974755,
-        "time_qpe_sec": 0.4337622849998297
+        "time_loop_sec": 0.39841463700213353,
+        "time_qpe_sec": 0.39839879799910705
       },
       {
         "idx": 10,
-        "label": "RSA-10 (N=323)",
+        "label": "RSA-10",
         "N": 323,
         "n_bits": 9,
         "t": 18,
@@ -847,12 +1183,12 @@
         "suc_loop_pct": 32.6171875,
         "suc_qpe_pct": 32.6171875,
         "entropy_bits": 3.8240025678582907,
-        "time_loop_sec": 0.6610768240007019,
-        "time_qpe_sec": 0.6610540999990917
+        "time_loop_sec": 0.6826109120011097,
+        "time_qpe_sec": 0.6825879799980612
       },
       {
         "idx": 11,
-        "label": "RSA-11 (N=437)",
+        "label": "RSA-11",
         "N": 437,
         "n_bits": 9,
         "t": 18,
@@ -868,12 +1204,12 @@
         "suc_loop_pct": 100.0,
         "suc_qpe_pct": 0.0,
         "entropy_bits": 7.492753528066713,
-        "time_loop_sec": 0.7734305140002107,
-        "time_qpe_sec": 0.7733914529999311
+        "time_loop_sec": 0.7609131950011943,
+        "time_qpe_sec": 0.7608747640006186
       },
       {
         "idx": 12,
-        "label": "RSA-12 (N=667)",
+        "label": "RSA-12",
         "N": 667,
         "n_bits": 10,
         "t": 20,
@@ -889,12 +1225,12 @@
         "suc_loop_pct": 36.81640625,
         "suc_qpe_pct": 36.81640625,
         "entropy_bits": 8.094934334229883,
-        "time_loop_sec": 1.2355106159993738,
-        "time_qpe_sec": 1.2354951799989067
+        "time_loop_sec": 1.2236548959990614,
+        "time_qpe_sec": 1.2236396900007094
       },
       {
         "idx": 13,
-        "label": "RSA-13 (N=899)",
+        "label": "RSA-13",
         "N": 899,
         "n_bits": 10,
         "t": 20,
@@ -910,12 +1246,12 @@
         "suc_loop_pct": 39.501953125,
         "suc_qpe_pct": 39.501953125,
         "entropy_bits": 4.3634098999450295,
-        "time_loop_sec": 1.825670596001146,
-        "time_qpe_sec": 1.8256522140000015
+        "time_loop_sec": 1.5955108070011192,
+        "time_qpe_sec": 1.59549602900006
       },
       {
         "idx": 14,
-        "label": "RSA-14 (N=1147)",
+        "label": "RSA-14",
         "N": 1147,
         "n_bits": 11,
         "t": 22,
@@ -931,12 +1267,12 @@
         "suc_loop_pct": 26.5625,
         "suc_qpe_pct": 26.5625,
         "entropy_bits": 8.21378745052895,
-        "time_loop_sec": 2.236073222000414,
-        "time_qpe_sec": 2.2360460070012778
+        "time_loop_sec": 2.260328788001061,
+        "time_qpe_sec": 2.26031002200034
       },
       {
         "idx": 15,
-        "label": "RSA-15 (N=1517)",
+        "label": "RSA-15",
         "N": 1517,
         "n_bits": 11,
         "t": 22,
@@ -952,14 +1288,182 @@
         "suc_loop_pct": 25.29296875,
         "suc_qpe_pct": 25.29296875,
         "entropy_bits": 7.745192279187703,
-        "time_loop_sec": 2.935012091000317,
-        "time_qpe_sec": 2.9349971930005267
+        "time_loop_sec": 3.1215218709985493,
+        "time_qpe_sec": 3.121504136001022
+      },
+      {
+        "idx": 16,
+        "label": "RSA-16",
+        "N": 2021,
+        "n_bits": 11,
+        "t": 22,
+        "a": 1873,
+        "attempts": 2,
+        "method": "Kuantum (Honest QPE)",
+        "factors": [
+          43,
+          47
+        ],
+        "cx": 418968,
+        "depth": 310508,
+        "suc_loop_pct": 24.560546875,
+        "suc_qpe_pct": 24.560546875,
+        "entropy_bits": 9.92238179605708,
+        "time_loop_sec": 7.243791379001777,
+        "time_qpe_sec": 3.857136794998951
+      },
+      {
+        "idx": 17,
+        "label": "RSA-17",
+        "N": 3127,
+        "n_bits": 12,
+        "t": 24,
+        "a": 2444,
+        "attempts": 1,
+        "method": "Kuantum (Honest QPE)",
+        "factors": [
+          53,
+          59
+        ],
+        "cx": 562752,
+        "depth": 391968,
+        "suc_loop_pct": 43.701171875,
+        "suc_qpe_pct": 43.701171875,
+        "entropy_bits": 9.745573886849359,
+        "time_loop_sec": 5.628091744998528,
+        "time_qpe_sec": 5.628077299999859
+      },
+      {
+        "idx": 18,
+        "label": "RSA-18",
+        "N": 4757,
+        "n_bits": 13,
+        "t": 26,
+        "a": 3063,
+        "attempts": 1,
+        "method": "Kuantum (Honest QPE)",
+        "factors": [
+          67,
+          71
+        ],
+        "cx": 760552,
+        "depth": 509288,
+        "suc_loop_pct": 20.21484375,
+        "suc_qpe_pct": 20.21484375,
+        "entropy_bits": 10.500326000904728,
+        "time_loop_sec": 9.062041619999945,
+        "time_qpe_sec": 9.062023346999922
+      },
+      {
+        "idx": 19,
+        "label": "RSA-19",
+        "N": 7031,
+        "n_bits": 13,
+        "t": 26,
+        "a": 2830,
+        "attempts": 1,
+        "method": "Kuantum (Honest QPE)",
+        "factors": [
+          79,
+          89
+        ],
+        "cx": 758680,
+        "depth": 507156,
+        "suc_loop_pct": 42.236328125,
+        "suc_qpe_pct": 42.236328125,
+        "entropy_bits": 9.50255711261138,
+        "time_loop_sec": 13.986264160001156,
+        "time_qpe_sec": 13.986228670000855
+      },
+      {
+        "idx": 20,
+        "label": "RSA-20",
+        "N": 10403,
+        "n_bits": 14,
+        "t": 28,
+        "a": 8559,
+        "attempts": 1,
+        "method": "Kuantum (Honest QPE)",
+        "factors": [
+          101,
+          103
+        ],
+        "cx": 991872,
+        "depth": 633024,
+        "suc_loop_pct": 36.71875,
+        "suc_qpe_pct": 36.71875,
+        "entropy_bits": 10.358611921807864,
+        "time_loop_sec": 23.44942476199867,
+        "time_qpe_sec": 23.449406421001186
+      },
+      {
+        "idx": 21,
+        "label": "RSA-21",
+        "N": 16637,
+        "n_bits": 15,
+        "t": 30,
+        "a": 9075,
+        "attempts": 1,
+        "method": "Kuantum (Honest QPE)",
+        "factors": [
+          127,
+          131
+        ],
+        "cx": 1271880,
+        "depth": 775320,
+        "suc_loop_pct": 20.41015625,
+        "suc_qpe_pct": 20.41015625,
+        "entropy_bits": 10.827976678455176,
+        "time_loop_sec": 38.30878749599651,
+        "time_qpe_sec": 38.30876882400116
+      },
+      {
+        "idx": 22,
+        "label": "RSA-22",
+        "N": 25591,
+        "n_bits": 15,
+        "t": 30,
+        "a": 5816,
+        "attempts": 3,
+        "method": "Kuantum (Honest QPE)",
+        "factors": [
+          157,
+          163
+        ],
+        "cx": 1265400,
+        "depth": 767820,
+        "suc_loop_pct": 30.712890625,
+        "suc_qpe_pct": 30.712890625,
+        "entropy_bits": 10.71100945432352,
+        "time_loop_sec": 184.0774204469999,
+        "time_qpe_sec": 62.83333026800028
+      },
+      {
+        "idx": 23,
+        "label": "RSA-23",
+        "N": 41989,
+        "n_bits": 16,
+        "t": 32,
+        "a": 3870,
+        "attempts": 1,
+        "method": "Kuantum (Honest QPE)",
+        "factors": [
+          199,
+          211
+        ],
+        "cx": 1606144,
+        "depth": 936512,
+        "suc_loop_pct": 20.21484375,
+        "suc_qpe_pct": 20.21484375,
+        "entropy_bits": 10.812830413802514,
+        "time_loop_sec": 123.48988360200019,
+        "time_qpe_sec": 123.489852617
       }
     ],
     "honest_noisy": [
       {
         "idx": 1,
-        "label": "RSA-1 (N=15)",
+        "label": "RSA-1",
         "N": 15,
         "n_bits": 4,
         "t": 8,
@@ -975,12 +1479,12 @@
         "suc_loop_pct": 8.0078125,
         "suc_qpe_pct": 8.0078125,
         "entropy_bits": 7.906223446249855,
-        "time_loop_sec": 0.09184865399947739,
-        "time_qpe_sec": 0.09181267900021339
+        "time_loop_sec": 0.046601803001976805,
+        "time_qpe_sec": 0.046561967003071913
       },
       {
         "idx": 2,
-        "label": "RSA-2 (N=21)",
+        "label": "RSA-2",
         "N": 21,
         "n_bits": 5,
         "t": 10,
@@ -996,12 +1500,12 @@
         "suc_loop_pct": 4.541015625,
         "suc_qpe_pct": 4.541015625,
         "entropy_bits": 9.606186883913356,
-        "time_loop_sec": 0.10010550399965723,
-        "time_qpe_sec": 0.1000922420007555
+        "time_loop_sec": 0.06753249100074754,
+        "time_qpe_sec": 0.06751934099884238
       },
       {
         "idx": 3,
-        "label": "RSA-3 (N=33)",
+        "label": "RSA-3",
         "N": 33,
         "n_bits": 6,
         "t": 12,
@@ -1017,12 +1521,12 @@
         "suc_loop_pct": 100.0,
         "suc_qpe_pct": 3.22265625,
         "entropy_bits": 10.561021197449552,
-        "time_loop_sec": 1.3266999303596094e-05,
-        "time_qpe_sec": 0.13274227299916674
+        "time_loop_sec": 1.1796000762842596e-05,
+        "time_qpe_sec": 0.10123689100146294
       },
       {
         "idx": 4,
-        "label": "RSA-4 (N=35)",
+        "label": "RSA-4",
         "N": 35,
         "n_bits": 6,
         "t": 12,
@@ -1038,12 +1542,12 @@
         "suc_loop_pct": 100.0,
         "suc_qpe_pct": 4.00390625,
         "entropy_bits": 10.5609915268183,
-        "time_loop_sec": 1.2656000762945041e-05,
-        "time_qpe_sec": 0.13164081200011424
+        "time_loop_sec": 1.2742999388137832e-05,
+        "time_qpe_sec": 0.1026485220027098
       },
       {
         "idx": 5,
-        "label": "RSA-5 (N=55)",
+        "label": "RSA-5",
         "N": 55,
         "n_bits": 6,
         "t": 12,
@@ -1059,12 +1563,12 @@
         "suc_loop_pct": 100.0,
         "suc_qpe_pct": 0.0,
         "entropy_bits": 10.531086686731467,
-        "time_loop_sec": 0.16112718600015796,
-        "time_qpe_sec": 0.1610977290001756
+        "time_loop_sec": 0.12868801500007976,
+        "time_qpe_sec": 0.12865610999870114
       },
       {
         "idx": 6,
-        "label": "RSA-6 (N=77)",
+        "label": "RSA-6",
         "N": 77,
         "n_bits": 7,
         "t": 14,
@@ -1080,12 +1584,12 @@
         "suc_loop_pct": 0.341796875,
         "suc_qpe_pct": 0.341796875,
         "entropy_bits": 10.875718103021006,
-        "time_loop_sec": 0.44151835499906156,
-        "time_qpe_sec": 0.21876318700014963
+        "time_loop_sec": 0.4051002910018724,
+        "time_qpe_sec": 0.19398917500075186
       },
       {
         "idx": 7,
-        "label": "RSA-7 (N=91)",
+        "label": "RSA-7",
         "N": 91,
         "n_bits": 7,
         "t": 14,
@@ -1101,12 +1605,12 @@
         "suc_loop_pct": 1.953125,
         "suc_qpe_pct": 1.953125,
         "entropy_bits": 10.880730145260502,
-        "time_loop_sec": 0.24547854400043434,
-        "time_qpe_sec": 0.24545761399895127
+        "time_loop_sec": 0.20992405799916014,
+        "time_qpe_sec": 0.20990289000110351
       },
       {
         "idx": 8,
-        "label": "RSA-8 (N=143)",
+        "label": "RSA-8",
         "N": 143,
         "n_bits": 8,
         "t": 16,
@@ -1122,12 +1626,12 @@
         "suc_loop_pct": 0.29296875,
         "suc_qpe_pct": 0.29296875,
         "entropy_bits": 10.971311090086834,
-        "time_loop_sec": 0.33647785900029703,
-        "time_qpe_sec": 0.3364583090005908
+        "time_loop_sec": 0.303421281001647,
+        "time_qpe_sec": 0.3034003600005235
       },
       {
         "idx": 9,
-        "label": "RSA-9 (N=221)",
+        "label": "RSA-9",
         "N": 221,
         "n_bits": 8,
         "t": 16,
@@ -1143,12 +1647,12 @@
         "suc_loop_pct": 1.953125,
         "suc_qpe_pct": 1.953125,
         "entropy_bits": 10.970703125,
-        "time_loop_sec": 0.8682809469992208,
-        "time_qpe_sec": 0.4352327239994338
+        "time_loop_sec": 0.8037410010001622,
+        "time_qpe_sec": 0.39895767100097146
       },
       {
         "idx": 10,
-        "label": "RSA-10 (N=323)",
+        "label": "RSA-10",
         "N": 323,
         "n_bits": 9,
         "t": 18,
@@ -1164,12 +1668,12 @@
         "suc_loop_pct": 1.171875,
         "suc_qpe_pct": 1.171875,
         "entropy_bits": 10.9970703125,
-        "time_loop_sec": 0.6664104979990952,
-        "time_qpe_sec": 0.6663827469983516
+        "time_loop_sec": 0.6067767279964755,
+        "time_qpe_sec": 0.606752609997784
       },
       {
         "idx": 11,
-        "label": "RSA-11 (N=437)",
+        "label": "RSA-11",
         "N": 437,
         "n_bits": 9,
         "t": 18,
@@ -1185,12 +1689,12 @@
         "suc_loop_pct": 0.146484375,
         "suc_qpe_pct": 0.146484375,
         "entropy_bits": 10.986328125,
-        "time_loop_sec": 1.5573967899999843,
-        "time_qpe_sec": 0.7813994370008004
+        "time_loop_sec": 1.5538808009987406,
+        "time_qpe_sec": 0.7960514000005787
       },
       {
         "idx": 12,
-        "label": "RSA-12 (N=667)",
+        "label": "RSA-12",
         "N": 667,
         "n_bits": 10,
         "t": 20,
@@ -1206,12 +1710,12 @@
         "suc_loop_pct": 0.390625,
         "suc_qpe_pct": 0.390625,
         "entropy_bits": 10.9990234375,
-        "time_loop_sec": 1.2736510619997716,
-        "time_qpe_sec": 1.2736270780005725
+        "time_loop_sec": 1.3086558100003458,
+        "time_qpe_sec": 1.3086263209988829
       },
       {
         "idx": 13,
-        "label": "RSA-13 (N=899)",
+        "label": "RSA-13",
         "N": 899,
         "n_bits": 10,
         "t": 20,
@@ -1227,12 +1731,12 @@
         "suc_loop_pct": 0.244140625,
         "suc_qpe_pct": 0.244140625,
         "entropy_bits": 10.9970703125,
-        "time_loop_sec": 1.689246498999637,
-        "time_qpe_sec": 1.68921947400122
+        "time_loop_sec": 1.5833069949985656,
+        "time_qpe_sec": 1.5832827930025815
       },
       {
         "idx": 14,
-        "label": "RSA-14 (N=1147)",
+        "label": "RSA-14",
         "N": 1147,
         "n_bits": 11,
         "t": 22,
@@ -1248,12 +1752,12 @@
         "suc_loop_pct": 0.244140625,
         "suc_qpe_pct": 0.244140625,
         "entropy_bits": 10.9990234375,
-        "time_loop_sec": 4.603170718999536,
-        "time_qpe_sec": 2.2832355850005115
+        "time_loop_sec": 4.782067970001663,
+        "time_qpe_sec": 2.4732788959991012
       },
       {
         "idx": 15,
-        "label": "RSA-15 (N=1517)",
+        "label": "RSA-15",
         "N": 1517,
         "n_bits": 11,
         "t": 22,
@@ -1269,8 +1773,173 @@
         "suc_loop_pct": 0.09765625,
         "suc_qpe_pct": 0.09765625,
         "entropy_bits": 10.9990234375,
-        "time_loop_sec": 2.917083577000085,
-        "time_qpe_sec": 2.917058217999511
+        "time_loop_sec": 3.119246279999061,
+        "time_qpe_sec": 3.1192221790006442
+      },
+      {
+        "idx": 16,
+        "label": "RSA-16",
+        "N": 2021,
+        "n_bits": 11,
+        "t": 22,
+        "a": 1549,
+        "attempts": 2,
+        "method": "Kuantum (Honest QPE)",
+        "factors": [
+          43,
+          47
+        ],
+        "cx": 417912,
+        "depth": 309364,
+        "suc_loop_pct": 0.9765625,
+        "suc_qpe_pct": 0.9765625,
+        "entropy_bits": 11.0,
+        "time_loop_sec": 6.61131271100021,
+        "time_qpe_sec": 3.3408340380010486
+      },
+      {
+        "idx": 17,
+        "label": "RSA-17",
+        "N": 3127,
+        "n_bits": 12,
+        "t": 24,
+        "a": 1540,
+        "attempts": 1,
+        "method": "Kuantum (Honest QPE)",
+        "factors": [
+          53,
+          59
+        ],
+        "cx": 570240,
+        "depth": 400848,
+        "suc_loop_pct": 0.048828125,
+        "suc_qpe_pct": 0.048828125,
+        "entropy_bits": 11.0,
+        "time_loop_sec": 5.854537000999699,
+        "time_qpe_sec": 5.854509752000013
+      },
+      {
+        "idx": 18,
+        "label": "RSA-18",
+        "N": 4757,
+        "n_bits": 13,
+        "t": 26,
+        "a": 1064,
+        "attempts": 1,
+        "method": "Kuantum (Honest QPE)",
+        "factors": [
+          67,
+          71
+        ],
+        "cx": 756808,
+        "depth": 504920,
+        "suc_loop_pct": 1.07421875,
+        "suc_qpe_pct": 1.07421875,
+        "entropy_bits": 11.0,
+        "time_loop_sec": 9.10884444200201,
+        "time_qpe_sec": 9.1088205140004
+      },
+      {
+        "idx": 19,
+        "label": "RSA-19",
+        "N": 7031,
+        "n_bits": 13,
+        "t": 26,
+        "a": 6247,
+        "attempts": 2,
+        "method": "Kuantum (Honest QPE)",
+        "factors": [
+          79,
+          89
+        ],
+        "cx": 759928,
+        "depth": 508612,
+        "suc_loop_pct": 0.048828125,
+        "suc_qpe_pct": 0.048828125,
+        "entropy_bits": 11.0,
+        "time_loop_sec": 29.054249415999948,
+        "time_qpe_sec": 14.647853095997561
+      },
+      {
+        "idx": 20,
+        "label": "RSA-20",
+        "N": 10403,
+        "n_bits": 14,
+        "t": 28,
+        "a": 5555,
+        "attempts": 1,
+        "method": "Klasik (gcd > 1)",
+        "factors": [
+          101,
+          103
+        ],
+        "cx": 987840,
+        "depth": 628320,
+        "suc_loop_pct": 100.0,
+        "suc_qpe_pct": 0.0,
+        "entropy_bits": 11.0,
+        "time_loop_sec": 2.8583002858795226e-05,
+        "time_qpe_sec": 22.4575580990022
+      },
+      {
+        "idx": 21,
+        "label": "RSA-21",
+        "N": 16637,
+        "n_bits": 15,
+        "t": 30,
+        "a": 15135,
+        "attempts": 5,
+        "method": "Kuantum (Honest QPE)",
+        "factors": [
+          127,
+          131
+        ],
+        "cx": 1270440,
+        "depth": 773760,
+        "suc_loop_pct": 0.29296875,
+        "suc_qpe_pct": 0.29296875,
+        "entropy_bits": 11.0,
+        "time_loop_sec": 192.2444413339981,
+        "time_qpe_sec": 37.20874097400156
+      },
+      {
+        "idx": 22,
+        "label": "RSA-22",
+        "N": 25591,
+        "n_bits": 15,
+        "t": 30,
+        "a": 14391,
+        "attempts": 3,
+        "method": "Kuantum (Honest QPE)",
+        "factors": [
+          157,
+          163
+        ],
+        "cx": 1271160,
+        "depth": 774540,
+        "suc_loop_pct": 0.048828125,
+        "suc_qpe_pct": 0.048828125,
+        "entropy_bits": 11.0,
+        "time_loop_sec": 184.90741693900054,
+        "time_qpe_sec": 60.87746491299913
+      },
+      {
+        "idx": 23,
+        "label": "RSA-23",
+        "N": 41989,
+        "n_bits": 16,
+        "t": 32,
+        "a": 20721,
+        "attempts": 5,
+        "method": "Gagal (Batas)",
+        "factors": null,
+        "cx": 1605376,
+        "depth": 935680,
+        "suc_loop_pct": 0.0,
+        "suc_qpe_pct": 0.0,
+        "entropy_bits": 11.0,
+        "time_loop_sec": 605.8473597420016,
+        "time_qpe_sec": 123.44083311699796
       }
     ]
   },
@@ -1286,44 +1955,44 @@
       4.0
     ],
     "compiled_mean_suc_pct": [
-      40.302734375,
-      28.365885416666668,
-      22.434895833333332,
-      13.4375,
-      9.169921875,
-      6.695963541666667,
-      5.166015625,
-      4.303385416666667
+      39.95202105978261,
+      26.959493885869566,
+      20.67764945652174,
+      11.90132472826087,
+      7.982336956521739,
+      5.6661854619565215,
+      4.617442255434782,
+      4.014521059782608
     ],
     "compiled_mean_entropy_norm": [
-      0.27106886552892195,
-      0.4209535823548996,
-      0.49280517720287925,
-      0.5830030936745139,
-      0.6313610431301387,
-      0.6609079712678256,
-      0.6868621593888717,
-      0.7053014279012186
+      0.2288559009432019,
+      0.37757004816460477,
+      0.43887675631108236,
+      0.5091690496600235,
+      0.5458108149550348,
+      0.5695260824835919,
+      0.5897116941874927,
+      0.6023277597414736
     ],
     "honest_mean_suc_pct": [
-      32.877604166666664,
-      2.2786458333333335,
-      1.904296875,
-      1.904296875,
-      1.796875,
-      1.7740885416666667,
-      1.9401041666666667,
-      1.8815104166666667
+      31.82319972826087,
+      1.587975543478261,
+      1.3480808423913044,
+      1.3395889945652173,
+      1.2483016304347827,
+      1.2652853260869565,
+      1.3608186141304348,
+      1.309867527173913
     ],
     "honest_mean_entropy_norm": [
-      0.33299108825597584,
-      0.7126853181987812,
-      0.7206833518483851,
-      0.7220684236433204,
-      0.7221483387201449,
-      0.7222052421256788,
-      0.7222099676598149,
-      0.7217774618296059
+      0.34987428242056035,
+      0.6071573326195775,
+      0.6123773014523232,
+      0.6132806091446723,
+      0.6133327276730361,
+      0.6133698385896887,
+      0.6133712874121187,
+      0.6130908514400759
     ]
   }
 }
