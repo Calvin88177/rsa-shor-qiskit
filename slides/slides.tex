@@ -18,7 +18,7 @@
 \graphicspath{{../figures/}{figures/}}
 
 % ------------------------------------------------------------------
-% Tema & Palet Warna Akademik
+% Tema & Palet Warna
 % ------------------------------------------------------------------
 \usetheme{Madrid}
 \usecolortheme{default}
@@ -88,16 +88,10 @@ Muhammad Fatih Irkham Mauludi (13524004)}
 
 \begin{document}
 
-% ==================================================================
-% SLIDE 1: TITLE SLIDE
-% ==================================================================
 \begin{frame}
   \titlepage
 \end{frame}
 
-% ==================================================================
-% SLIDE 2: OUTLINE
-% ==================================================================
 \begin{frame}{Outline}
   \tableofcontents
 \end{frame}
@@ -153,7 +147,6 @@ Muhammad Fatih Irkham Mauludi (13524004)}
 \section{Landasan Teori}
 % ==================================================================
 
-% --- SLIDE EKSKLUSIF: ASCII -> BINER -> BILANGAN BULAT ---
 \begin{frame}{Representasi Pesan Teks ke Bilangan Bulat pada RSA}
   \small
   Operasi matematis RSA ($c = m^e \bmod N$) hanya menerima masukan berupa \textbf{bilangan bulat} $0 \le m < N$. Agar pesan teks dapat dienkripsi, karakter teks dipetakan melalui pengkodean \textbf{ASCII $\to$ Biner $\to$ Bilangan Bulat}:
@@ -436,7 +429,6 @@ Muhammad Fatih Irkham Mauludi (13524004)}
   \textcolor{AlertAmber}{\textbf{Kritik Smolin dkk.\ (2013):}} Menemukan basis $a$ berorde kecil $r \le 16$ pada modulus besar sama sulitnya dengan memfaktorkan $N$, sehingga \emph{compiled oracle} tidak dapat memecahkan kunci RSA nyata.
 \end{frame}
 
-% --- RANGKAIAN 1: RSA-1 COMPILED (GAMBAR + FRAME ANALISIS TERPISAH) ---
 \begin{frame}{Rangkaian \texttt{RSA-1} ($N = 15, t = 8$): \emph{Compiled Oracle}}
   \centering
   \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{rangkaian_RSA-1_compiled.pdf}
@@ -452,7 +444,6 @@ Muhammad Fatih Irkham Mauludi (13524004)}
   \end{block}
 \end{frame}
 
-% --- RANGKAIAN 2: RSA-1 UNCOMPILED (GAMBAR + FRAME ANALISIS TERPISAH) ---
 \begin{frame}{Rangkaian \texttt{RSA-1} ($N = 15, t = 8$): \emph{Uncompiled Gate-Level}}
   \centering
   \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{rangkaian_RSA-1_uncompiled.pdf}
@@ -468,7 +459,6 @@ Muhammad Fatih Irkham Mauludi (13524004)}
   \end{exampleblock}
 \end{frame}
 
-% --- RANGKAIAN 3: RSA-2 COMPILED (GAMBAR + FRAME ANALISIS TERPISAH) ---
 \begin{frame}{Rangkaian \texttt{RSA-2} ($N = 21, t = 10$): \emph{Compiled Oracle}}
   \centering
   \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{rangkaian_RSA-2_compiled.pdf}
@@ -484,7 +474,6 @@ Muhammad Fatih Irkham Mauludi (13524004)}
   \end{block}
 \end{frame}
 
-% --- RANGKAIAN 4: RSA-2 UNCOMPILED (GAMBAR + FRAME ANALISIS TERPISAH) ---
 \begin{frame}{Rangkaian \texttt{RSA-2} ($N = 21, t = 10$): \emph{Uncompiled Gate-Level}}
   \centering
   \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{rangkaian_RSA-2_uncompiled.pdf}
@@ -724,9 +713,6 @@ Muhammad Fatih Irkham Mauludi (13524004)}
   \end{columns}
 \end{frame}
 
-% ==================================================================
-% SLIDE PENUTUP & LAMPIRAN REPOSITORI
-% ==================================================================
 \begin{frame}[plain]
   \centering
   \vspace{1.2cm}
