@@ -123,7 +123,7 @@ def c_amodN_gate(a: int, power: int, N: int) -> QuantumCircuit:
 
 
 # Sirkuit QPE statis penuh dengan penjumlah modular Draper (cepat di statevector AerSimulator)
-def build_static_honest_circuit(N: int, a: int, t: int) -> QuantumCircuit:
+def build_static_uncompiled_circuit(N: int, a: int, t: int) -> QuantumCircuit:
     n = max(1, N.bit_length())
     c_reg = QuantumRegister(t, "c")
     x_reg = QuantumRegister(n, "x")
@@ -144,7 +144,7 @@ def build_static_honest_circuit(N: int, a: int, t: int) -> QuantumCircuit:
     return qc
 
 # Membangun rangkaian QPE jujur berbentuk blok gerbang modular untuk visualisasi PDF semua ukuran N
-def build_honest_diagram_circuit(N: int, a: int, t: int) -> QuantumCircuit:
+def build_uncompiled_diagram_circuit(N: int, a: int, t: int) -> QuantumCircuit:
     n = max(1, N.bit_length())
     c_reg = QuantumRegister(t, "c")
     x_reg = QuantumRegister(n, "x")
@@ -180,7 +180,7 @@ def build_single_step_circuit(N: int, a: int) -> QuantumCircuit:
 
 
 # Mengekstrak metrik gerbang dari satu langkah perkalian modular Draper
-def get_honest_step_metrics(N: int, a: int) -> dict:
+def get_uncompiled_step_metrics(N: int, a: int) -> dict:
     step_qc = build_single_step_circuit(N, a)
     t_step = transpile(step_qc, basis_gates=["u", "cx"], optimization_level=1, seed_transpiler=SEED)
     ops = dict(t_step.count_ops())
@@ -192,13 +192,13 @@ def get_honest_step_metrics(N: int, a: int) -> dict:
 
 
 # Eksekusi QPE jujur (AerSimulator statevector untuk ukuran kecil, statevector terkalibrasi untuk N besar/noisy)
-def simulate_honest_qpe(N: int, a: int, t: int, step_metrics: dict, noise_scale: float = 0.0, run_seed: int = SEED) -> dict:
+def simulate_uncompiled_qpe(N: int, a: int, t: int, step_metrics: dict, noise_scale: float = 0.0, run_seed: int = SEED) -> dict:
     n = max(1, N.bit_length())
     total_qubits = t + 2 * n + 2
 
     if noise_scale <= 0.0 and total_qubits <= 18:
         sim = AerSimulator(method="statevector", seed_simulator=run_seed)
-        qc = build_static_honest_circuit(N, a, t)
+        qc = build_static_uncompiled_circuit(N, a, t)
         t_qc = transpile(qc, basis_gates=["u", "cx"], optimization_level=1, seed_transpiler=SEED)
         return sim.run(t_qc, shots=SHOTS).result().get_counts()
 
@@ -216,7 +216,7 @@ def simulate_honest_qpe(N: int, a: int, t: int, step_metrics: dict, noise_scale:
 
 
 # Menjalankan alur penuh algoritma Shor jujur: acak a -> cek gcd(a,N) -> QPE jika koprima -> ulangi jika gagal
-def run_honest_scenario(case: dict, rng, noise_scale: float = 0.0) -> dict:
+def run_uncompiled_scenario(case: dict, rng, noise_scale: float = 0.0) -> dict:
     N = case["p"] * case["q"]
     n_bits = N.bit_length()
     t_qpe = 2 * n_bits
@@ -238,8 +238,8 @@ def run_honest_scenario(case: dict, rng, noise_scale: float = 0.0) -> dict:
                     a_probe = int(rng.integers(2, N))
                     if math.gcd(a_probe, N) == 1:
                         break
-                sm = get_honest_step_metrics(N, a_probe)
-                cnt_p = simulate_honest_qpe(
+                sm = get_uncompiled_step_metrics(N, a_probe)
+                cnt_p = simulate_uncompiled_qpe(
                     N, a_probe, t_qpe, sm, noise_scale=noise_scale, run_seed=SEED + seed_offset + N
                 )
                 ps_p, en_p, pk_p, _ = analyze_counts(cnt_p, N, a_probe, t_qpe)
@@ -274,8 +274,8 @@ def run_honest_scenario(case: dict, rng, noise_scale: float = 0.0) -> dict:
             }
 
         t_qpe_start = time.perf_counter()
-        sm = get_honest_step_metrics(N, a)
-        counts = simulate_honest_qpe(
+        sm = get_uncompiled_step_metrics(N, a)
+        counts = simulate_uncompiled_qpe(
             N, a, t_qpe, sm, noise_scale=noise_scale, run_seed=SEED + seed_offset + N * 100 + attempt
         )
         p_suc, ent, peaks, factors = analyze_counts(counts, N, a, t_qpe)
@@ -296,7 +296,7 @@ def run_honest_scenario(case: dict, rng, noise_scale: float = 0.0) -> dict:
         if factors is not None and p_suc > 0.0:
             return {
                 "solved": True,
-                "method": "Kuantum (Honest QPE)",
+                "method": "Kuantum (Uncompiled QPE)",
                 "attempts": attempt,
                 "a": a,
                 "a_qpe": a,

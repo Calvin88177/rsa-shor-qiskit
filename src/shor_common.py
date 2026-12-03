@@ -104,7 +104,7 @@ def analyze_counts(counts: dict, N: int, a: int, t: int):
     return success_shots / total, shannon_entropy(counts), top_peaks, recovered_factors
 
 
-# Mesin evolusi QPE iteratif terpadu untuk ruang sub-siklik (Compiled) maupun ruang penuh (Honest)
+# Mesin evolusi QPE iteratif terpadu untuk ruang sub-siklik (Compiled) maupun ruang penuh (Uncompiled)
 def simulate_batched_qpe(
     dim: int,
     init_state_idx: int,

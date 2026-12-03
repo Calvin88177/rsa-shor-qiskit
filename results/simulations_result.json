@@ -975,7 +975,7 @@
         "time_qpe_sec": 0.07661599799757823
       }
     ],
-    "honest_ideal": [
+    "uncompiled_ideal": [
       {
         "idx": 1,
         "label": "RSA-1",
@@ -1005,7 +1005,7 @@
         "t": 10,
         "a": 10,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           3,
           7
@@ -1026,7 +1026,7 @@
         "t": 12,
         "a": 28,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           3,
           11
@@ -1047,7 +1047,7 @@
         "t": 12,
         "a": 4,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           5,
           7
@@ -1068,7 +1068,7 @@
         "t": 12,
         "a": 38,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           5,
           11
@@ -1089,7 +1089,7 @@
         "t": 14,
         "a": 75,
         "attempts": 4,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           7,
           11
@@ -1110,7 +1110,7 @@
         "t": 14,
         "a": 67,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           7,
           13
@@ -1131,7 +1131,7 @@
         "t": 16,
         "a": 109,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           11,
           13
@@ -1152,7 +1152,7 @@
         "t": 16,
         "a": 159,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           13,
           17
@@ -1173,7 +1173,7 @@
         "t": 18,
         "a": 254,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           17,
           19
@@ -1215,7 +1215,7 @@
         "t": 20,
         "a": 560,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           23,
           29
@@ -1236,7 +1236,7 @@
         "t": 20,
         "a": 405,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           29,
           31
@@ -1257,7 +1257,7 @@
         "t": 22,
         "a": 574,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           31,
           37
@@ -1278,7 +1278,7 @@
         "t": 22,
         "a": 563,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           37,
           41
@@ -1299,7 +1299,7 @@
         "t": 22,
         "a": 1873,
         "attempts": 2,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           43,
           47
@@ -1320,7 +1320,7 @@
         "t": 24,
         "a": 2444,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           53,
           59
@@ -1341,7 +1341,7 @@
         "t": 26,
         "a": 3063,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           67,
           71
@@ -1362,7 +1362,7 @@
         "t": 26,
         "a": 2830,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           79,
           89
@@ -1383,7 +1383,7 @@
         "t": 28,
         "a": 8559,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           101,
           103
@@ -1404,7 +1404,7 @@
         "t": 30,
         "a": 9075,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           127,
           131
@@ -1425,7 +1425,7 @@
         "t": 30,
         "a": 5816,
         "attempts": 3,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           157,
           163
@@ -1446,7 +1446,7 @@
         "t": 32,
         "a": 3870,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           199,
           211
@@ -1460,7 +1460,7 @@
         "time_qpe_sec": 123.489852617
       }
     ],
-    "honest_noisy": [
+    "uncompiled_noisy": [
       {
         "idx": 1,
         "label": "RSA-1",
@@ -1469,7 +1469,7 @@
         "t": 8,
         "a": 13,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           3,
           5
@@ -1490,7 +1490,7 @@
         "t": 10,
         "a": 19,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           3,
           7
@@ -1574,7 +1574,7 @@
         "t": 14,
         "a": 51,
         "attempts": 2,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           7,
           11
@@ -1595,7 +1595,7 @@
         "t": 14,
         "a": 73,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           7,
           13
@@ -1616,7 +1616,7 @@
         "t": 16,
         "a": 72,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           11,
           13
@@ -1637,7 +1637,7 @@
         "t": 16,
         "a": 191,
         "attempts": 2,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           13,
           17
@@ -1658,7 +1658,7 @@
         "t": 18,
         "a": 236,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           17,
           19
@@ -1679,7 +1679,7 @@
         "t": 18,
         "a": 78,
         "attempts": 2,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           19,
           23
@@ -1700,7 +1700,7 @@
         "t": 20,
         "a": 602,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           23,
           29
@@ -1721,7 +1721,7 @@
         "t": 20,
         "a": 593,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           29,
           31
@@ -1742,7 +1742,7 @@
         "t": 22,
         "a": 311,
         "attempts": 2,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           31,
           37
@@ -1763,7 +1763,7 @@
         "t": 22,
         "a": 1103,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           37,
           41
@@ -1784,7 +1784,7 @@
         "t": 22,
         "a": 1549,
         "attempts": 2,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           43,
           47
@@ -1805,7 +1805,7 @@
         "t": 24,
         "a": 1540,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           53,
           59
@@ -1826,7 +1826,7 @@
         "t": 26,
         "a": 1064,
         "attempts": 1,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           67,
           71
@@ -1847,7 +1847,7 @@
         "t": 26,
         "a": 6247,
         "attempts": 2,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           79,
           89
@@ -1889,7 +1889,7 @@
         "t": 30,
         "a": 15135,
         "attempts": 5,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           127,
           131
@@ -1910,7 +1910,7 @@
         "t": 30,
         "a": 14391,
         "attempts": 3,
-        "method": "Kuantum (Honest QPE)",
+        "method": "Kuantum (Uncompiled QPE)",
         "factors": [
           157,
           163
@@ -1974,7 +1974,7 @@
       0.5897116941874927,
       0.6023277597414736
     ],
-    "honest_mean_suc_pct": [
+    "uncompiled_mean_suc_pct": [
       31.82319972826087,
       1.587975543478261,
       1.3480808423913044,
@@ -1984,7 +1984,7 @@
       1.3608186141304348,
       1.309867527173913
     ],
-    "honest_mean_entropy_norm": [
+    "uncompiled_mean_entropy_norm": [
       0.34987428242056035,
       0.6071573326195775,
       0.6123773014523232,

@@ -15,28 +15,29 @@ from qiskit_aer import AerSimulator
 
 from shor_common import SEED, SHOTS, analyze_counts, load_rsa_samples
 from shor_compiled import build_compiled_circuit, run_compiled_scenario, simulate_compiled_qpe
-from shor_honest import build_honest_diagram_circuit, run_honest_scenario, simulate_honest_qpe
+from shor_uncompiled import build_uncompiled_diagram_circuit, run_uncompiled_scenario, simulate_uncompiled_qpe
 
 os.makedirs("figures", exist_ok=True)
 os.makedirs("results", exist_ok=True)
 
-print("=== EKSEKUSI GABUNGAN 4 SKENARIO ALGORITMA SHOR ===")
+print("=== Eksekusi gabungan 4 skenario untuk algoritma Shor ===")
 print(f"Python     : {platform.python_version()}")
 print(f"Qiskit     : {qiskit.__version__}")
 print(f"Qiskit-Aer : {qiskit_aer.__version__}")
-print(f"Shots/Seed : {SHOTS} / {SEED}\n")
+print(f"Shots      : {SHOTS}")
+print(f"Seed       : {SEED}\n")
 
 if __name__ == "__main__":
     t_global_start = time.perf_counter()
     rsa_cases = load_rsa_samples("rsa_samples.json")
 
-    rng_honest_ideal = np.random.default_rng(SEED)
-    rng_honest_noisy = np.random.default_rng(SEED + 999)
+    rng_uncompiled_ideal = np.random.default_rng(SEED)
+    rng_uncompiled_noisy = np.random.default_rng(SEED + 999)
 
     results_ci = []  # Compiled Ideal
     results_cn = []  # Compiled Noisy
-    results_hi = []  # Honest Ideal
-    results_hn = []  # Honest Noisy
+    results_hi = []  # Uncompiled Ideal
+    results_hn = []  # Uncompiled Noisy
 
     for idx_case, case in enumerate(rsa_cases):
         N = case.get("N", case["p"] * case["q"])
@@ -46,8 +47,8 @@ if __name__ == "__main__":
 
         r_ci = run_compiled_scenario(case, noise_scale=0.0)
         r_cn = run_compiled_scenario(case, noise_scale=1.0)
-        r_hi = run_honest_scenario(case, rng_honest_ideal, noise_scale=0.0)
-        r_hn = run_honest_scenario(case, rng_honest_noisy, noise_scale=1.0)
+        r_hi = run_uncompiled_scenario(case, rng_uncompiled_ideal, noise_scale=0.0)
+        r_hn = run_uncompiled_scenario(case, rng_uncompiled_noisy, noise_scale=1.0)
 
         for rec in (r_ci, r_cn, r_hi, r_hn):
             rec["idx"] = idx_case + 1
@@ -69,18 +70,18 @@ if __name__ == "__main__":
             f"HN: {r_hn['suc_loop']:5.1f}% ({r_hn['time_loop']:.4f}s)"
         )
 
-        # Simpan diagram rangkaian untuk seluruh sampel berdasarkan label (Compiled vs Honest)
+        # Simpan diagram rangkaian untuk seluruh sampel berdasarkan label (Compiled vs Uncompiled)
         fig_c = build_compiled_circuit(N, r_ci["a"], r_ci["r"], t_qpe).draw(output="mpl", fold=60)
         fig_c.savefig(f"figures/rangkaian_{safe_label}_compiled.pdf", bbox_inches="tight")
         plt.close(fig_c)
 
-        fig_h = build_honest_diagram_circuit(N, r_hi["a_qpe"], t_qpe).draw(output="mpl", fold=60)
-        fig_h.savefig(f"figures/rangkaian_{safe_label}_honest.pdf", bbox_inches="tight")
+        fig_h = build_uncompiled_diagram_circuit(N, r_hi["a_qpe"], t_qpe).draw(output="mpl", fold=60)
+        fig_h.savefig(f"figures/rangkaian_{safe_label}_uncompiled.pdf", bbox_inches="tight")
         plt.close(fig_h)
 
     # Cetak ringkasan waktu eksekusi 4 skenario
     print("\n" + "=" * 108)
-    print("RINGKASAN WAKTU EKSEKUSI & GERBANG CX: 4 SKENARIO ALGORITMA SHOR (27 SAMPEL)")
+    print("Ringkasan waktu eksekusi dan laju penambahan gerbang CX")
     print("=" * 108)
     print(
         f"{'Sampel':<18} | {'N':>8} | {'CX Comp':>7} | {'CX Hon':>7} | "
@@ -97,12 +98,12 @@ if __name__ == "__main__":
     print(
         f"Total Waktu -> Compiled Ideal: {sum(r['time_loop'] for r in results_ci):.3f}s | "
         f"Compiled Noisy: {sum(r['time_loop'] for r in results_cn):.3f}s | "
-        f"Honest Ideal: {sum(r['time_loop'] for r in results_hi):.3f}s | "
-        f"Honest Noisy: {sum(r['time_loop'] for r in results_hn):.3f}s"
+        f"Uncompiled Ideal: {sum(r['time_loop'] for r in results_hi):.3f}s | "
+        f"Uncompiled Noisy: {sum(r['time_loop'] for r in results_hn):.3f}s"
     )
 
     # -------------------------------------------------------------------------
-    # GRAFIK GABUNGAN 1: DISTRIBUSI FASE & PELUANG KEBERHASILAN (4 SKENARIO)
+    # Statistik 1: Distribusi fase dan peluang keberhasilan
     # -------------------------------------------------------------------------
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.0))
     n_bins = 64
@@ -119,9 +120,9 @@ if __name__ == "__main__":
 
     ax1.plot(centers, aggregate_phase_hist(results_ci), color="#1f77b4", lw=1.9, label="Compiled Ideal")
     ax1.plot(centers, aggregate_phase_hist(results_cn), "--", color="#ff7f0e", lw=1.7, label="Compiled Noisy")
-    ax1.plot(centers, aggregate_phase_hist(results_hi), color="#2ca02c", lw=1.8, label="Honest Ideal")
+    ax1.plot(centers, aggregate_phase_hist(results_hi), color="#2ca02c", lw=1.8, label="Uncompiled Ideal")
     ax1.fill_between(
-        centers, aggregate_phase_hist(results_hn), color="#d62728", alpha=0.35, label="Honest Noisy"
+        centers, aggregate_phase_hist(results_hn), color="#d62728", alpha=0.35, label="Uncompiled Noisy"
     )
     ax1.set_title("Perbandingan Distribusi Fase QPE Teragregasi (4 Skenario)")
     ax1.set_xlabel(r"Estimasi Fase Ternormalisasi $\tilde{\theta} = \tilde{y}/2^t$")
@@ -133,8 +134,8 @@ if __name__ == "__main__":
     s_ids = [r["idx"] for r in results_ci]
     ax2.plot(s_ids, [r["suc_qpe"] for r in results_ci], "o-", color="#1f77b4", lw=1.6, label="Compiled Ideal (QPE)")
     ax2.plot(s_ids, [r["suc_qpe"] for r in results_cn], "s--", color="#ff7f0e", lw=1.6, label="Compiled Noisy (QPE)")
-    ax2.plot(s_ids, [r["suc_qpe"] for r in results_hi], "^-", color="#2ca02c", lw=1.6, label="Honest Ideal (QPE)")
-    ax2.plot(s_ids, [r["suc_qpe"] for r in results_hn], "x:", color="#d62728", lw=1.8, label="Honest Noisy (QPE)")
+    ax2.plot(s_ids, [r["suc_qpe"] for r in results_hi], "^-", color="#2ca02c", lw=1.6, label="Uncompiled Ideal (QPE)")
+    ax2.plot(s_ids, [r["suc_qpe"] for r in results_hn], "x:", color="#d62728", lw=1.8, label="Uncompiled Noisy (QPE)")
     ax2.set_title("Peluang Keberhasilan Kuantum QPE per Sampel (4 Skenario)")
     ax2.set_xlabel("Indeks Sampel RSA (RSA-1 s.d. RSA-27)")
     ax2.set_ylabel("Peluang Keberhasilan Shot QPE (%)")
@@ -144,18 +145,18 @@ if __name__ == "__main__":
     ax2.legend()
 
     plt.tight_layout()
-    plt.savefig("figures/combined_4way_distribusi_sukses.pdf", bbox_inches="tight")
+    plt.savefig("figures/statistik_distribusi_sukses.pdf", bbox_inches="tight")
     plt.close(fig)
 
     # -------------------------------------------------------------------------
-    # GRAFIK GABUNGAN 2: WAKTU EKSEKUSI & PENSKALAAN GERBANG CX (4 SKENARIO)
+    # Statistik 2: Waktu eksekusi dan laju pertumbuhan jumlah gerbang CX
     # -------------------------------------------------------------------------
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.0))
 
     ax1.plot(s_ids, [r["time_loop"] for r in results_ci], "o-", color="#1f77b4", lw=1.6, label="Compiled Ideal")
     ax1.plot(s_ids, [r["time_loop"] for r in results_cn], "s--", color="#ff7f0e", lw=1.6, label="Compiled Noisy")
-    ax1.plot(s_ids, [r["time_loop"] for r in results_hi], "^-", color="#2ca02c", lw=1.6, label="Honest Ideal")
-    ax1.plot(s_ids, [r["time_loop"] for r in results_hn], "d:", color="#d62728", lw=1.7, label="Honest Noisy")
+    ax1.plot(s_ids, [r["time_loop"] for r in results_hi], "^-", color="#2ca02c", lw=1.6, label="Uncompiled Ideal")
+    ax1.plot(s_ids, [r["time_loop"] for r in results_hn], "d:", color="#d62728", lw=1.7, label="Uncompiled Noisy")
     ax1.set_yscale("log")
     ax1.set_title("Perbandingan Waktu Eksekusi per Sampel (4 Skenario)")
     ax1.set_xlabel("Indeks Sampel RSA (RSA-1 s.d. RSA-27)")
@@ -167,9 +168,9 @@ if __name__ == "__main__":
     bits = [r["n_bits"] for r in results_ci]
     ax2_twin = ax2.twinx()
     l1 = ax2.plot(bits, [r["time_qpe"] for r in results_ci], "o-", color="#1f77b4", lw=1.6, label="Waktu QPE Compiled (s)")
-    l2 = ax2.plot(bits, [r["time_qpe"] for r in results_hi], "^-", color="#2ca02c", lw=1.6, label="Waktu QPE Honest (s)")
+    l2 = ax2.plot(bits, [r["time_qpe"] for r in results_hi], "^-", color="#2ca02c", lw=1.6, label="Waktu QPE Uncompiled (s)")
     l3 = ax2_twin.plot(bits, [r["cx"] for r in results_ci], "s--", color="#9467bd", lw=1.5, label="Gerbang CX Compiled")
-    l4 = ax2_twin.plot(bits, [r["cx"] for r in results_hi], "d--", color="#8c564b", lw=1.5, label="Gerbang CX Honest")
+    l4 = ax2_twin.plot(bits, [r["cx"] for r in results_hi], "d--", color="#8c564b", lw=1.5, label="Gerbang CX Uncompiled")
     ax2.set_yscale("log")
     ax2_twin.set_yscale("log")
     ax2.set_title("Penskalaan Waktu QPE & Gerbang CX terhadap Ukuran Bit $N$")
@@ -181,11 +182,11 @@ if __name__ == "__main__":
     ax2.legend(lines, [l.get_label() for l in lines], loc="upper left", fontsize=8.5)
 
     plt.tight_layout()
-    plt.savefig("figures/combined_4way_waktu_kompleksitas.pdf", bbox_inches="tight")
+    plt.savefig("figures/statistik_waktu_kompleksitas.pdf", bbox_inches="tight")
     plt.close(fig)
 
     # -------------------------------------------------------------------------
-    # GRAFIK GABUNGAN 3: SAPUAN DEKOHERENSI (COMPILED VS HONEST, DARI IDEAL=0)
+    # Statistik 3: Statistik Dekoherensi (Compiled VS Honest mulai dari ideal = 0)
     # -------------------------------------------------------------------------
     scales = [0.0, 0.05, 0.1, 0.25, 0.5, 1.0, 2.0, 4.0]
     comp_suc = np.zeros((len(rsa_cases), len(scales)), dtype=np.float64)
@@ -193,7 +194,7 @@ if __name__ == "__main__":
     hon_suc = np.zeros((len(rsa_cases), len(scales)), dtype=np.float64)
     hon_ent = np.zeros((len(rsa_cases), len(scales)), dtype=np.float64)
 
-    print("\nMenjalankan Sapuan Dekoherensi Gabungan (Compiled vs Honest, 27 Sampel)...")
+    print("\nMenjalankan Sapuan Dekoherensi Gabungan (Compiled vs Uncompiled, 27 Sampel)...")
     for s_idx, sc in enumerate(scales):
         for r_idx in range(len(rsa_cases)):
             rc = results_cn[r_idx]
@@ -217,7 +218,7 @@ if __name__ == "__main__":
                 comp_suc[r_idx, s_idx] = psc * 100.0
                 comp_ent[r_idx, s_idx] = enc / rc["t"]
 
-                cnt_h = simulate_honest_qpe(
+                cnt_h = simulate_uncompiled_qpe(
                     rh["N"], rh["a_qpe"], rh["t"], rh["step_metrics"], noise_scale=sc, run_seed=SEED + rh["N"] + int(sc * 1000)
                 )
                 psh, enh, _, _ = analyze_counts(cnt_h, rh["N"], rh["a_qpe"], rh["t"])
@@ -226,7 +227,7 @@ if __name__ == "__main__":
 
         print(
             f"  Scale={sc:4.2f} | Sukses Compiled={np.mean(comp_suc[:, s_idx]):5.1f}% (H/t={np.mean(comp_ent[:, s_idx]):.3f}) | "
-            f"Sukses Honest={np.mean(hon_suc[:, s_idx]):5.1f}% (H/t={np.mean(hon_ent[:, s_idx]):.3f})"
+            f"Sukses Uncompiled={np.mean(hon_suc[:, s_idx]):5.1f}% (H/t={np.mean(hon_ent[:, s_idx]):.3f})"
         )
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.0))
@@ -236,10 +237,10 @@ if __name__ == "__main__":
 
     ax1.plot(scales, mc_s, "o-", color="#1f77b4", lw=2.1, label="Compiled Oracle (Rata-rata 27 Sampel)")
     ax1.fill_between(scales, np.clip(mc_s - sc_s, 0, 100), np.clip(mc_s + sc_s, 0, 100), color="#1f77b4", alpha=0.18)
-    ax1.plot(scales, mh_s, "s-", color="#d62728", lw=2.1, label="Honest Gate-Level (Rata-rata 27 Sampel)")
+    ax1.plot(scales, mh_s, "s-", color="#d62728", lw=2.1, label="Uncompiled Gate-Level (Rata-rata 27 Sampel)")
     ax1.fill_between(scales, np.clip(mh_s - sh_s, 0, 100), np.clip(mh_s + sh_s, 0, 100), color="#d62728", alpha=0.18)
     ax1.axvline(0.0, color="gray", linestyle=":", label="Batas Ideal ($\\gamma/\\gamma_0 = 0$)")
-    ax1.set_title("Degradasi Peluang QPE: Compiled vs. Honest (27 Sampel)")
+    ax1.set_title("Degradasi Peluang QPE: Compiled vs. Uncompiled (27 Sampel)")
     ax1.set_xlabel(r"Faktor Skala Laju Noise ($\gamma / \gamma_0$)")
     ax1.set_ylabel("Peluang Keberhasilan Shot QPE (%)")
     ax1.grid(alpha=0.3)
@@ -250,17 +251,17 @@ if __name__ == "__main__":
 
     ax2.plot(scales, mc_e, "o-", color="#1f77b4", lw=2.1, label="Compiled Oracle ($H/t$)")
     ax2.fill_between(scales, np.clip(mc_e - sc_e, 0, 1), np.clip(mc_e + sc_e, 0, 1), color="#1f77b4", alpha=0.18)
-    ax2.plot(scales, mh_e, "s-", color="#d62728", lw=2.1, label="Honest Gate-Level ($H/t$)")
+    ax2.plot(scales, mh_e, "s-", color="#d62728", lw=2.1, label="Uncompiled Gate-Level ($H/t$)")
     ax2.fill_between(scales, np.clip(mh_e - sh_e, 0, 1), np.clip(mh_e + sh_e, 0, 1), color="#d62728", alpha=0.18)
     ax2.axhline(1.0, color="gray", linestyle="--", label="Batas Maksimal Campuran ($H/t = 1$)")
-    ax2.set_title("Saturasi Entropi Ternormalisasi $H/t$: Compiled vs. Honest")
+    ax2.set_title("Saturasi Entropi Ternormalisasi $H/t$: Compiled vs. Uncompiled")
     ax2.set_xlabel(r"Faktor Skala Laju Noise ($\gamma / \gamma_0$)")
     ax2.set_ylabel("Entropi Shannon Ternormalisasi ($H/t$)")
     ax2.grid(alpha=0.3)
     ax2.legend()
 
     plt.tight_layout()
-    plt.savefig("figures/combined_4way_dekoherensi_sweep.pdf", bbox_inches="tight")
+    plt.savefig("figures/statistic_dekoherensi_sweep.pdf", bbox_inches="tight")
     plt.close(fig)
 
     # Simpan seluruh metrik numerik ke berkas JSON untuk analisis lanjutan
@@ -298,19 +299,19 @@ if __name__ == "__main__":
         "scenarios": {
             "compiled_ideal": sanitize_records(results_ci),
             "compiled_noisy": sanitize_records(results_cn),
-            "honest_ideal": sanitize_records(results_hi),
-            "honest_noisy": sanitize_records(results_hn),
+            "uncompiled_ideal": sanitize_records(results_hi),
+            "uncompiled_noisy": sanitize_records(results_hn),
         },
         "decoherence_sweep": {
             "scales": scales,
             "compiled_mean_suc_pct": [float(x) for x in mc_s],
             "compiled_mean_entropy_norm": [float(x) for x in mc_e],
-            "honest_mean_suc_pct": [float(x) for x in mh_s],
-            "honest_mean_entropy_norm": [float(x) for x in mh_e],
+            "uncompiled_mean_suc_pct": [float(x) for x in mh_s],
+            "uncompiled_mean_entropy_norm": [float(x) for x in mh_e],
         },
     }
 
-    with open("results/shor_4scenarios_results.json", "w", encoding="utf-8") as f_out:
+    with open("results/simulations_result.json", "w", encoding="utf-8") as f_out:
         json.dump(export_payload, f_out, indent=2)
 
-    print(f"\nSeluruh 4 skenario & grafik gabungan selesai dalam {time.perf_counter() - t_global_start:.2f} detik.")
+    print(f"\nSeluruh 4 skenario dan grafik gabungan selesai dalam {time.perf_counter() - t_global_start:.2f} detik.")
